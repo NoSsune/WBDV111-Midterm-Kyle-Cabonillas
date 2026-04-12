@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luna Vista Resort | Booking</title>
+  <style>
+    :root {
+      --bg: #eae0d2;
+      --bg-2: #d7c9ae;
+      --card: rgba(234, 224, 210, 0.78);
+      --card-strong: rgba(234, 224, 210, 0.92);
+      --border: rgba(45, 45, 45, 0.14);
+      --text: #2d2d2d;
+      --muted: #6f6255;
+      --accent: #a68763;
+      --accent-soft: rgba(215, 201, 174, 0.5);
+      --accent-deep: #8f7355;
+      --ink-strong: #2d2d2d;
+      --shadow: 0 24px 64px rgba(45, 45, 45, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 24px 110px;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(166, 135, 99, 0.18), transparent 16%),
+        radial-gradient(circle at 84% 12%, rgba(45, 45, 45, 0.08), transparent 18%),
+        linear-gradient(180deg, #f2eadf 0%, var(--bg) 44%, var(--bg-2) 100%);
+    }
+
+    .page {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 22px;
+    }
+
+    .topbar,
+    .hero,
+    .panel,
+    .room-card,
+    .summary-card,
+    .itinerary-card {
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      background: var(--card);
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar {
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+      position: sticky;
+      top: 12px;
+      z-index: 6;
+      background: var(--card-strong);
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+
+    .flow {
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .user-tools {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--ink-strong);
+      font-size: 0.92rem;
+      font-weight: 800;
+      border: 1px solid rgba(45, 45, 45, 0.1);
+    }
+
+    .logout-btn,
+    .cta-btn,
+    .ghost-btn,
+    .room-btn,
+    .chip {
+      border: none;
+      cursor: pointer;
+      font: inherit;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .logout-btn:hover,
+    .cta-btn:hover,
+    .ghost-btn:hover,
+    .room-btn:hover,
+    .chip:hover {
+      transform: translateY(-2px);
+    }
+
+    .logout-btn,
+    .cta-btn {
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 800;
+      box-shadow: 0 14px 24px rgba(45, 45, 45, 0.12);
+    }
+
+    .logout-btn {
+      background: rgba(45, 45, 45, 0.08);
+      color: var(--ink-strong);
+    }
+
+    .cta-btn {
+      background: linear-gradient(135deg, var(--accent), #d7c9ae);
+      color: #2d2d2d;
+    }
+
+    .ghost-btn {
+      border-radius: 16px;
+      padding: 12px 16px;
+      background: rgba(234, 224, 210, 0.78);
+      color: var(--accent-deep);
+      border: 1px solid rgba(166, 135, 99, 0.3);
+      font-weight: 700;
+    }
+
+    .hero {
+      min-height: 620px;
+      position: relative;
+      overflow: hidden;
+      padding: 34px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: end;
+      background:
+        linear-gradient(180deg, rgba(45, 45, 45, 0.2), rgba(45, 45, 45, 0.6)),
+        linear-gradient(145deg, #2d2d2d 0%, #4a4139 34%, #a68763 68%, #eae0d2 100%);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 26% 24%, rgba(255, 255, 255, 0.36), transparent 10%),
+        linear-gradient(180deg, transparent 0 48%, rgba(255, 255, 255, 0.08) 48% 55%, rgba(45, 45, 45, 0.34) 55% 70%, rgba(45, 45, 45, 0.72) 70% 100%),
+        linear-gradient(90deg, transparent 0 12%, rgba(255, 255, 255, 0.06) 12% 14%, transparent 14% 36%, rgba(255, 255, 255, 0.04) 36% 38%, transparent 38% 66%, rgba(255, 255, 255, 0.06) 66% 68%, transparent 68% 100%);
+      opacity: 0.88;
+    }
+
+    .hero-copy,
+    .booking-card {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(234, 224, 210, 0.12);
+      border: 1px solid rgba(234, 224, 210, 0.22);
+      color: #f4eadb;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0 14px;
+      max-width: 680px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.8rem, 5vw, 5rem);
+      line-height: 0.94;
+      color: #f6feff;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      max-width: 640px;
+      color: rgba(244, 234, 219, 0.88);
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .booking-card {
+      border-radius: 28px;
+      border: 1px solid rgba(234, 224, 210, 0.22);
+      background: rgba(234, 224, 210, 0.16);
+      backdrop-filter: blur(16px);
+      padding: 22px;
+      box-shadow: 0 22px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .booking-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      color: #f8efe3;
+    }
+
+    .booking-card p {
+      margin: 0 0 18px;
+      color: rgba(248, 239, 227, 0.84);
+      line-height: 1.7;
+    }
+
+    .hero-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .hero-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+
+    .hero-form .field label {
+      color: #f8efe3;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid rgba(45, 45, 45, 0.14);
+      border-radius: 16px;
+      padding: 13px 14px;
+      background: rgba(255, 250, 244, 0.9);
+      color: var(--text);
+      font: inherit;
+    }
+
+    .hero-form input,
+    .hero-form select {
+      background: rgba(255, 248, 239, 0.92);
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+    }
+
+    .panel p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(45, 45, 45, 0.05);
+      color: var(--ink-strong);
+      border: 1px solid rgba(45, 45, 45, 0.08);
+      font-weight: 700;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--ink-strong);
+      border-color: rgba(166, 135, 99, 0.3);
+    }
+
+    .room-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .room-card {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 280px 1fr auto;
+      gap: 18px;
+      align-items: center;
+      background: var(--card-strong);
+    }
+
+    .room-visual {
+      min-height: 172px;
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(45, 45, 45, 0.08);
+      background: linear-gradient(180deg, rgba(45, 45, 45, 0.12), rgba(45, 45, 45, 0.04));
+    }
+
+    .preview-track {
+      display: flex;
+      width: max-content;
+      height: 100%;
+      animation: autoPreviewScroll var(--scroll-speed, 20s) linear infinite;
+    }
+
+    .room-visual:hover .preview-track {
+      animation-play-state: paused;
+    }
+
+    .preview-slide {
+      position: relative;
+      flex: 0 0 224px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .preview-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(6, 35, 53, 0.02), rgba(6, 35, 53, 0.34));
+    }
+
+    .preview-label {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 1;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink-strong);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 10px 20px rgba(45, 45, 45, 0.12);
+    }
+
+    .room-visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.24), transparent 14%, transparent 86%, rgba(255, 255, 255, 0.24));
+      pointer-events: none;
+    }
+
+    .room-visual::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      inset: auto 16px 16px 16px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.42);
+      filter: blur(10px);
+    }
+
+    .room-info h3 {
+      margin: 0 0 8px;
+      font-size: 1.14rem;
+    }
+
+    .property-subline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .property-detail {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 0.92rem;
+    }
+
+    .room-info p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .property-copy {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+    }
+
+    .room-meta {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(166, 135, 99, 0.16);
+      color: #6b533b;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .room-actions {
+      display: grid;
+      gap: 10px;
+      justify-items: end;
+    }
+
+    .room-price {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink-strong);
+    }
+
+    .room-btn {
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, var(--accent), #d7c9ae);
+      color: #2d2d2d;
+      font-weight: 800;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .amenity-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .amenity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(45, 45, 45, 0.04);
+      color: var(--muted);
+    }
+
+    .amenity input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .summary-card,
+    .itinerary-card {
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+      background: var(--card-strong);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(45, 45, 45, 0.12);
+      color: var(--muted);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .summary-row strong {
+      color: var(--text);
+    }
+
+    .itinerary-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .itinerary-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .itinerary-item strong {
+      width: 74px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--ink-strong);
+      text-align: center;
+      font-size: 0.86rem;
+    }
+
+    .itinerary-item span {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .status-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(215, 201, 174, 0.66), rgba(234, 224, 210, 0.92));
+      color: var(--ink-strong);
+      line-height: 1.7;
+      min-height: 82px;
+    }
+
+    @keyframes autoPreviewScroll {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(calc(var(--scroll-distance, 896px) * -1));
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .topbar,
+      .hero,
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .flow {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 12px 12px 90px;
+      }
+
+      .panel,
+      .hero {
+        padding: 20px;
+      }
+
+      .hero-form-grid,
+      .amenity-grid,
+      .room-card {
+        grid-template-columns: 1fr;
+      }
+
+      .room-visual {
+        min-height: 196px;
+      }
+
+      .room-actions {
+        justify-items: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">Luna Vista Resort</div>
+      <div class="flow">Input Dates -> Filter Room Type -> Add Amenities -> Check-in Online</div>
+      <div class="user-tools">
+        <div id="userBadge" class="badge"></div>
+        <button id="logoutBtn" class="logout-btn" type="button">Log Out</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Full-Screen Hero Booking</div>
+        <h1>Plan your resort stay with a full-visual booking experience.</h1>
+        <p>Enter dates, filter by room type, add the amenities you want most, and finish with online check-in details for a seamless Luna Vista arrival.</p>
+        <div class="hero-actions">
+          <button id="viewRoomsBtn" class="cta-btn" type="button">View Resorts</button>
+          <button id="checkInBtn" class="ghost-btn" type="button">Check-in Online</button>
+        </div>
+      </div>
+
+      <div class="booking-card">
+        <h2>Quick Booking</h2>
+        <p>Choose dates and guests to start your reservation.</p>
+
+        <div class="hero-form">
+          <div class="hero-form-grid">
+            <div class="field">
+              <label for="checkInDate">Check-in</label>
+              <input id="checkInDate" type="date">
+            </div>
+            <div class="field">
+              <label for="checkOutDate">Check-out</label>
+              <input id="checkOutDate" type="date">
+            </div>
+          </div>
+          <div class="hero-form-grid">
+            <div class="field">
+              <label for="guestSelect">Guests</label>
+              <select id="guestSelect">
+                <option>2 Guests</option>
+                <option>3 Guests</option>
+                <option>4 Guests</option>
+                <option>Family Suite</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="roomFilter">Resort Collection</label>
+              <select id="roomFilter">
+                <option value="all">All Resorts</option>
+                <option value="bay">Manila Bay</option>
+                <option value="marriott">Marriott Newport</option>
+                <option value="newport">Sheraton Newport</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content">
+      <section class="panel">
+        <h2>Featured Resorts</h2>
+        <p>Compare each property preview, review the actual location details, and choose the resort that best fits your trip.</p>
+
+        <div class="chip-row">
+          <button class="chip active" type="button" data-filter="all">All</button>
+          <button class="chip" type="button" data-filter="bay">Manila Bay</button>
+          <button class="chip" type="button" data-filter="marriott">Marriott Newport</button>
+          <button class="chip" type="button" data-filter="newport">Sheraton Newport</button>
+        </div>
+
+        <div id="roomGrid" class="room-grid"></div>
+      </section>
+
+      <section class="stack">
+        <section class="panel">
+          <h2>Add Amenities</h2>
+          <p>Customize your stay before arrival.</p>
+
+          <div class="amenity-grid">
+            <label class="amenity"><input type="checkbox" value="Breakfast" checked> <span>Daily breakfast</span></label>
+            <label class="amenity"><input type="checkbox" value="Spa Access"> <span>Spa access</span></label>
+            <label class="amenity"><input type="checkbox" value="Airport Transfer"> <span>Airport transfer</span></label>
+            <label class="amenity"><input type="checkbox" value="Sunset Cruise"> <span>Sunset cruise</span></label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Booking Summary</h2>
+          <p>Your selected resort, dates, and arrival details update here.</p>
+
+          <article class="summary-card">
+            <div class="summary-row"><span>Resort</span><strong id="summaryRoom">Sheraton Manila Bay</strong></div>
+            <div class="summary-row"><span>Dates</span><strong id="summaryDates">Choose your stay</strong></div>
+            <div class="summary-row"><span>Guests</span><strong id="summaryGuests">2 Guests</strong></div>
+            <div class="summary-row"><span>Amenities</span><strong id="summaryAmenities">Breakfast</strong></div>
+          </article>
+
+          <div class="hero-actions">
+            <button id="confirmStayBtn" class="cta-btn" type="button">Confirm Stay</button>
+            <button id="resetBtn" class="ghost-btn" type="button">Reset</button>
+          </div>
+
+          <div id="statusBox" class="status-box">Choose dates, select a resort, and add amenities to confirm your Luna Vista stay.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Itinerary</h2>
+          <p>Sample online check-in and day-of-arrival plan.</p>
+
+          <article class="itinerary-card">
+            <div class="itinerary-list">
+              <div class="itinerary-item">
+                <strong>Day 1</strong>
+                <span>Online check-in opens at 10:00 AM. Arrival lounge access and sunset deck welcome drink.</span>
+              </div>
+              <div class="itinerary-item">
+                <strong>Day 2</strong>
+                <span>Lagoon breakfast, spa block, and late-afternoon poolside service.</span>
+              </div>
+              <div class="itinerary-item">
+                <strong>Day 3</strong>
+                <span>Optional departure brunch and concierge transfer support.</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const SESSION_KEY = "lunavista-active-user";
+    const activeUser = sessionStorage.getItem(SESSION_KEY);
+
+    if (!activeUser) {
+      window.location.href = "login.html";
+    }
+
+    const userBadge = document.getElementById("userBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const viewRoomsBtn = document.getElementById("viewRoomsBtn");
+    const checkInBtn = document.getElementById("checkInBtn");
+    const checkInDate = document.getElementById("checkInDate");
+    const checkOutDate = document.getElementById("checkOutDate");
+    const guestSelect = document.getElementById("guestSelect");
+    const roomFilter = document.getElementById("roomFilter");
+    const roomGrid = document.getElementById("roomGrid");
+    const filterChips = Array.from(document.querySelectorAll(".chip"));
+    const amenityInputs = Array.from(document.querySelectorAll(".amenity input"));
+    const summaryRoom = document.getElementById("summaryRoom");
+    const summaryDates = document.getElementById("summaryDates");
+    const summaryGuests = document.getElementById("summaryGuests");
+    const summaryAmenities = document.getElementById("summaryAmenities");
+    const confirmStayBtn = document.getElementById("confirmStayBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    const rooms = [
+      {
+        id: 1,
+        name: "Sheraton Manila Bay",
+        type: "bay",
+        price: "$320 / night",
+        rating: "4.5",
+        reviews: "689 reviews",
+        description: "A downtown Manila stay near business centers, shopping districts, and historic city attractions.",
+        locationShort: "Malate, Manila",
+        location: "M. Adriatico corner General Malvar Street, Malate, Manila, Philippines, 1004",
+        phone: "+6 325-318-0788",
+        tags: ["Downtown District", "Malate", "Historic Destinations"],
+        images: [
+          { src: "sheratonbuilding.avif", label: "Property View" },
+          { src: "sheratonroom.jpg", label: "Suites" },
+          { src: "sheratonswimmingpool.avif", label: "Fitness" },
+          { src: "sheratonbathroom.avif", label: "Dining" }
+        ]
+      },
+      {
+        id: 2,
+        name: "Manila Marriott Hotel at Newport World Resorts",
+        type: "marriott",
+        price: "$460 / night",
+        rating: "4.6",
+        reviews: "2,388 reviews",
+        description: "An upscale Newport World Resorts stay in Pasay City, minutes from NAIA and key Manila attractions.",
+        locationShort: "Newport, Pasay City",
+        location: "2 Resorts Drive, Newport World Resorts, NCR - Fourth District, Barangay 183, Pasay City Metro Manila, Philippines, 1309",
+        phone: "+6 328-988-9999",
+        tags: ["Newport World Resorts", "Pasay City", "Near NAIA"],
+        images: [
+          { src: "marriottbuilding.avif", label: "Property View" },
+          { src: "marriottroom.webp", label: "Suites" },
+          { src: "marriottswimmingpool.avif", label: "Fitness" },
+          { src: "marriottbathroom.avif", label: "Dining" }
+        ]
+      },
+      {
+        id: 3,
+        name: "Sheraton Manila Hotel at Newport World Resorts",
+        type: "newport",
+        price: "$520 / night",
+        rating: "4.4",
+        reviews: "1,065 reviews",
+        description: "A polished Pasay City resort across from NAIA Terminal 3 with quick access to business and leisure hubs.",
+        locationShort: "Andrews Ave, Pasay City",
+        location: "80 Andrews Avenue, Newport World Resorts, NCR Fourth District, Barangay 183, Pasay City Metro Manila, Philippines, 1309",
+        phone: "+6 327-902-1800",
+        tags: ["Across NAIA Terminal 3", "Business Hub", "Pasay City"],
+        images: [
+          { src: "mnlsibuilding.avif", label: "Property View" },
+          { src: "mnlsilargeroom.avif", label: "Suites" },
+          { src: "mnlsiswimmingpool.avif", label: "Fitness" },
+          { src: "mnlsibathroom.avif", label: "Dining" }
+        ]
+      }
+    ];
+
+    let selectedRoom = rooms[0];
+    let currentFilter = "all";
+
+    function renderRooms() {
+      roomGrid.innerHTML = "";
+
+      const visibleRooms = rooms.filter(function (room) {
+        return currentFilter === "all" || room.type === currentFilter;
+      });
+
+      visibleRooms.forEach(function (room) {
+        const card = document.createElement("article");
+        card.className = "room-card";
+        const previewSlides = room.images.concat(room.images).map(function (image) {
+          return '<div class="preview-slide">' +
+            '<img src="' + image.src + '" alt="' + room.name + " " + image.label + ' preview">' +
+            '<span class="preview-label">' + image.label + "</span>" +
+            "</div>";
+        }).join("");
+
+        card.innerHTML =
+          '<div class="room-visual" style="--scroll-distance:' + (room.images.length * 224) + 'px; --scroll-speed:' + (room.images.length * 5) + 's;">' +
+          '<div class="preview-track">' + previewSlides + "</div>" +
+          "</div>" +
+          '<div class="room-info">' +
+          "<h3>" + room.name + "</h3>" +
+          '<div class="property-subline">' +
+          "<span>Rating " + room.rating + " (" + room.reviews + ")</span>" +
+          "<span>" + room.locationShort + "</span>" +
+          "</div>" +
+          '<p class="property-copy">' + room.description + "</p>" +
+          '<div class="property-detail">Phone: ' + room.phone + "</div>" +
+          '<div class="room-meta">' + room.tags.map(function (tag) {
+            return '<span class="meta-pill">' + tag + "</span>";
+          }).join("") + "</div>" +
+          "</div>" +
+          '<div class="room-actions">' +
+          '<div class="room-price">' + room.price + "</div>" +
+          '<button class="room-btn" type="button" data-room-id="' + room.id + '">Select Resort</button>' +
+          "</div>";
+        roomGrid.appendChild(card);
+      });
+    }
+
+    function selectedAmenities() {
+      return amenityInputs.filter(function (input) {
+        return input.checked;
+      }).map(function (input) {
+        return input.value;
+      });
+    }
+
+    function syncSummary() {
+      summaryRoom.textContent = selectedRoom.name;
+      summaryGuests.textContent = guestSelect.value;
+      summaryAmenities.textContent = selectedAmenities().join(", ") || "No extras selected";
+
+      if (checkInDate.value && checkOutDate.value) {
+        summaryDates.textContent = checkInDate.value + " -> " + checkOutDate.value;
+      } else {
+        summaryDates.textContent = "Choose your stay";
+      }
+    }
+
+    function selectRoom(roomId) {
+      const room = rooms.find(function (item) {
+        return item.id === roomId;
+      });
+
+      if (!room) {
+        return;
+      }
+
+      selectedRoom = room;
+      syncSummary();
+      statusBox.textContent = room.name + " selected. Add amenities and dates to complete your booking.";
+    }
+
+    function updateFilter(nextFilter) {
+      currentFilter = nextFilter;
+      roomFilter.value = nextFilter;
+
+      filterChips.forEach(function (chip) {
+        chip.classList.toggle("active", chip.getAttribute("data-filter") === nextFilter);
+      });
+
+      renderRooms();
+    }
+
+    function confirmStay() {
+      syncSummary();
+
+      if (!checkInDate.value || !checkOutDate.value) {
+        statusBox.textContent = "Add both check-in and check-out dates before confirming your stay.";
+        return;
+      }
+
+      statusBox.textContent =
+        "Stay confirmed for " + selectedRoom.name + " from " + checkInDate.value + " to " + checkOutDate.value +
+        " for " + guestSelect.value + ". Online check-in is ready with " + summaryAmenities.textContent + ".";
+    }
+
+    function resetBooking() {
+      selectedRoom = rooms[0];
+      currentFilter = "all";
+      checkInDate.value = "";
+      checkOutDate.value = "";
+      guestSelect.selectedIndex = 0;
+      roomFilter.value = "all";
+      amenityInputs.forEach(function (input, index) {
+        input.checked = index === 0;
+      });
+      updateFilter("all");
+      syncSummary();
+      statusBox.textContent = "Choose dates, select a resort, and add amenities to confirm your Luna Vista stay.";
+    }
+
+    roomGrid.addEventListener("click", function (event) {
+      const button = event.target.closest("button[data-room-id]");
+
+      if (!button) {
+        return;
+      }
+
+      selectRoom(Number(button.getAttribute("data-room-id")));
+    });
+
+    filterChips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        updateFilter(chip.getAttribute("data-filter"));
+      });
+    });
+
+    roomFilter.addEventListener("change", function () {
+      updateFilter(roomFilter.value);
+    });
+
+    checkInDate.addEventListener("change", syncSummary);
+    checkOutDate.addEventListener("change", syncSummary);
+    guestSelect.addEventListener("change", syncSummary);
+    amenityInputs.forEach(function (input) {
+      input.addEventListener("change", syncSummary);
+    });
+    confirmStayBtn.addEventListener("click", confirmStay);
+    checkInBtn.addEventListener("click", confirmStay);
+    resetBtn.addEventListener("click", resetBooking);
+    viewRoomsBtn.addEventListener("click", function () {
+      roomGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    logoutBtn.addEventListener("click", function () {
+      sessionStorage.removeItem(SESSION_KEY);
+      window.location.href = "login.html";
+    });
+
+    userBadge.textContent = "Signed in: " + activeUser;
+    renderRooms();
+    syncSummary();
+  </script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luna Vista Resort | Registration</title>
+  <style>
+    :root {
+      --bg: #2d2d2d;
+      --bg-2: #4a4139;
+      --glass: rgba(45, 45, 45, 0.56);
+      --glass-strong: rgba(45, 45, 45, 0.72);
+      --border: rgba(234, 224, 210, 0.18);
+      --text: #eae0d2;
+      --muted: #d7c9ae;
+      --accent: #a68763;
+      --accent-soft: rgba(215, 201, 174, 0.16);
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background: #1f1f1f;
+    }
+
+    .video-backdrop {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(45, 45, 45, 0.2), rgba(45, 45, 45, 0.6)),
+        linear-gradient(145deg, #2d2d2d 0%, #4a4139 28%, #a68763 64%, #eae0d2 100%);
+    }
+
+    .video-backdrop::before,
+    .video-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: -8%;
+      animation: drift 16s linear infinite alternate;
+    }
+
+    .video-backdrop::before {
+      background:
+        radial-gradient(circle at 20% 24%, rgba(255, 255, 255, 0.35), transparent 12%),
+        radial-gradient(circle at 76% 26%, rgba(255, 255, 255, 0.18), transparent 10%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 20%, rgba(45, 45, 45, 0.22) 72%),
+        linear-gradient(180deg, transparent 58%, rgba(74, 65, 57, 0.75) 58% 74%, rgba(45, 45, 45, 0.88) 74% 100%);
+      filter: blur(2px) saturate(1.05);
+    }
+
+    .video-backdrop::after {
+      background:
+        radial-gradient(circle at 50% 30%, rgba(215, 201, 174, 0.24), transparent 16%),
+        linear-gradient(90deg, transparent 0 12%, rgba(255, 255, 255, 0.08) 12% 14%, transparent 14% 38%, rgba(255, 255, 255, 0.06) 38% 40%, transparent 40% 100%),
+        linear-gradient(180deg, transparent 0 61%, rgba(255, 240, 224, 0.15) 61% 64%, transparent 64% 100%);
+      opacity: 0.8;
+      animation-duration: 24s;
+    }
+
+    .video-overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(120deg, rgba(26, 24, 22, 0.72), rgba(45, 45, 45, 0.38)),
+        radial-gradient(circle at 16% 20%, rgba(166, 135, 99, 0.14), transparent 18%),
+        radial-gradient(circle at 82% 18%, rgba(234, 224, 210, 0.12), transparent 18%);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+
+    .layout {
+      width: min(1160px, 100%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    .hero,
+    .card {
+      border-radius: 32px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 38px;
+      min-height: 720px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0 14px;
+      max-width: 620px;
+      font-size: clamp(2.8rem, 5vw, 5rem);
+      line-height: 0.92;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 620px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .feature {
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 18px;
+    }
+
+    .feature strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .feature span {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      padding: 32px;
+      display: grid;
+      place-items: center;
+      background: var(--glass-strong);
+    }
+
+    .card-inner {
+      width: min(100%, 430px);
+    }
+
+    .card-inner h2 {
+      margin: 0 0 10px;
+      font-size: 2.2rem;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .card-inner > p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid rgba(234, 224, 210, 0.18);
+      border-radius: 18px;
+      padding: 15px 16px;
+      background: rgba(234, 224, 210, 0.08);
+      color: var(--text);
+      font: inherit;
+    }
+
+    input::placeholder {
+      color: rgba(234, 224, 210, 0.62);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: rgba(166, 135, 99, 0.55);
+      box-shadow: 0 0 0 3px rgba(166, 135, 99, 0.14);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button,
+    .link-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover,
+    .link-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #d7c9ae);
+      color: #2d2d2d;
+      box-shadow: 0 16px 30px rgba(0, 0, 0, 0.22);
+    }
+
+    .secondary,
+    .link-btn {
+      background: var(--accent-soft);
+      border: 1px solid rgba(166, 135, 99, 0.3);
+      color: var(--text);
+    }
+
+    .status {
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .status.error {
+      color: #ffd0c8;
+    }
+
+    .status.success {
+      color: #d6fff5;
+    }
+
+    @keyframes drift {
+      from {
+        transform: scale(1) translate3d(0, 0, 0);
+      }
+      to {
+        transform: scale(1.06) translate3d(-10px, 6px, 0);
+      }
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        padding: 14px;
+      }
+
+      .hero,
+      .card {
+        padding: 22px;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="video-backdrop" aria-hidden="true"></div>
+  <div class="video-overlay" aria-hidden="true"></div>
+
+  <main class="shell">
+    <div class="layout">
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Create Account • Resort Booking</div>
+          <h1>Register for a smoother Luna Vista arrival before your next escape.</h1>
+          <p>Create your resort account to save traveler details, streamline room booking, and keep online check-in ready before you arrive at the property.</p>
+
+          <div class="feature-list">
+            <article class="feature">
+              <strong>Saved Guest Profile</strong>
+              <span>Store your traveler name and contact details for faster future bookings.</span>
+            </article>
+            <article class="feature">
+              <strong>Faster Check-in</strong>
+              <span>Use the same account for reservations, itinerary updates, and online arrival flow.</span>
+            </article>
+            <article class="feature">
+              <strong>Booking Ready</strong>
+              <span>Registration signs you in immediately and takes you straight to the resort dashboard.</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-inner">
+          <h2>Create Account</h2>
+          <p>Register a new Luna Vista Resort guest account.</p>
+
+          <form id="registrationForm" novalidate>
+            <div class="field">
+              <label for="fullName">Full Name</label>
+              <input id="fullName" type="text" placeholder="Enter your full name" required>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" type="email" placeholder="you@lunavista.com" required>
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" type="password" placeholder="Minimum 8 characters" required>
+            </div>
+            <div class="field">
+              <label for="confirmPassword">Confirm Password</label>
+              <input id="confirmPassword" type="password" placeholder="Re-enter your password" required>
+            </div>
+            <div class="actions">
+              <button class="primary" type="submit">Register</button>
+              <a class="link-btn" href="login.html">Back to Login</a>
+            </div>
+            <div id="status" class="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SESSION_KEY = "lunavista-active-user";
+    const USERS_KEY = "lunavista-users";
+
+    const registrationForm = document.getElementById("registrationForm");
+    const fullNameInput = document.getElementById("fullName");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const statusBox = document.getElementById("status");
+
+    function setStatus(message, type) {
+      statusBox.textContent = message;
+      statusBox.className = "status" + (type ? " " + type : "");
+    }
+
+    function getUsers() {
+      const raw = localStorage.getItem(USERS_KEY);
+
+      if (!raw) {
+        return [];
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function validEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    registrationForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const fullName = fullNameInput.value.trim();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+
+      if (!fullName || !email || !password || !confirmPassword) {
+        setStatus("Fill in all registration fields.", "error");
+        return;
+      }
+
+      if (!validEmail(email)) {
+        setStatus("Enter a valid email address.", "error");
+        return;
+      }
+
+      if (password.length < 8) {
+        setStatus("Password must be at least 8 characters.", "error");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        setStatus("Passwords do not match.", "error");
+        return;
+      }
+
+      const users = getUsers();
+      const exists = users.some(function (user) {
+        return user.email.toLowerCase() === email.toLowerCase();
+      });
+
+      if (exists) {
+        setStatus("That email already has a Luna Vista account.", "error");
+        return;
+      }
+
+      users.push({
+        fullName: fullName,
+        email: email,
+        password: password
+      });
+
+      saveUsers(users);
+      sessionStorage.setItem(SESSION_KEY, email);
+      setStatus("Account created. Opening your resort dashboard...", "success");
+
+      window.setTimeout(function () {
+        window.location.href = "index.html";
+      }, 500);
+    });
+
+    if (sessionStorage.getItem(SESSION_KEY)) {
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
