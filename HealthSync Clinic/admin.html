@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthSync Clinic | Admin Panel</title>
+  <style>
+    :root {
+      --bg: #f5fafe;
+      --bg-2: #eaf3fb;
+      --card: #ffffff;
+      --card-soft: #f8fcff;
+      --border: rgba(28, 91, 149, 0.12);
+      --text: #17324a;
+      --muted: #65819a;
+      --blue: #2d8cff;
+      --blue-deep: #1f5f9f;
+      --blue-soft: #e7f3ff;
+      --green: #23b26d;
+      --amber: #f3b23c;
+      --red: #d66b61;
+      --shadow: 0 22px 60px rgba(31, 95, 159, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 24px 80px;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(45, 140, 255, 0.08), transparent 16%),
+        radial-gradient(circle at 88% 16%, rgba(35, 178, 109, 0.08), transparent 14%),
+        linear-gradient(180deg, #fbfeff 0%, var(--bg) 56%, var(--bg-2) 100%);
+    }
+
+    .page {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 22px;
+    }
+
+    .topbar,
+    .hero,
+    .panel,
+    .metric,
+    .list-item,
+    .appointment-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+      position: sticky;
+      top: 12px;
+      z-index: 6;
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--blue-deep);
+    }
+
+    .flow {
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .btn,
+    .link-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      font-weight: 800;
+    }
+
+    .btn:hover,
+    .link-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), #71b6ff);
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(45, 140, 255, 0.22);
+    }
+
+    .btn-secondary,
+    .link-btn {
+      background: rgba(28, 91, 149, 0.08);
+      color: var(--blue-deep);
+    }
+
+    .btn-danger {
+      background: rgba(214, 107, 97, 0.12);
+      color: var(--red);
+    }
+
+    .hero {
+      padding: 30px;
+      display: grid;
+      gap: 24px;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(45, 140, 255, 0.1), transparent 20%),
+        linear-gradient(135deg, #ffffff 0%, #f6fbff 100%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 4.3rem);
+      line-height: 0.96;
+      max-width: 760px;
+      margin-top: 16px;
+    }
+
+    .hero p,
+    .panel p,
+    .meta,
+    .list-copy,
+    .status,
+    .appointment-meta {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      padding: 18px;
+      background: var(--card-soft);
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--blue-deep);
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 22px;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .panel h2 {
+      font-size: 1.55rem;
+    }
+
+    .subhead {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      color: var(--blue-deep);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid rgba(28, 91, 149, 0.14);
+      border-radius: 18px;
+      padding: 14px 15px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .list-item,
+    .appointment-card {
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+      background: var(--card-soft);
+    }
+
+    .list-top,
+    .appointment-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: start;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(45, 140, 255, 0.1);
+      color: var(--blue);
+      font-size: 0.82rem;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    .chip.success {
+      background: rgba(35, 178, 109, 0.12);
+      color: var(--green);
+    }
+
+    .chip.warn {
+      background: rgba(243, 178, 60, 0.16);
+      color: #a46d08;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status {
+      min-height: 18px;
+      margin-top: 14px;
+      font-size: 0.92rem;
+    }
+
+    .status.success {
+      color: var(--green);
+    }
+
+    .status.error {
+      color: var(--red);
+    }
+
+    .empty {
+      padding: 18px;
+      border-radius: 20px;
+      background: var(--card-soft);
+      color: var(--muted);
+    }
+
+    @media (max-width: 1080px) {
+      .topbar,
+      .content,
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .flow {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 14px;
+      }
+
+      .hero,
+      .panel {
+        padding: 20px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">HealthSync Clinic</div>
+      <div class="flow">Admin Panel -> Patients -> Staff -> Availability -> Appointments</div>
+      <div class="top-actions">
+        <div id="adminBadge" class="badge"></div>
+        <a class="link-btn" href="index.html">Patient View</a>
+        <button id="logoutBtn" class="btn btn-secondary" type="button">Log Out</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Admin Only Control Panel</div>
+        <h1>Manage patients, doctors, availability, and live clinic bookings.</h1>
+        <p>Use this dashboard to keep the HealthSync demo organized. Admins can review patient accounts, adjust doctor rosters, publish time slots used by the booking wizard, post a front-desk bulletin, and monitor confirmed appointments.</p>
+      </div>
+
+      <div class="metrics">
+        <article class="metric">
+          <strong id="metricPatients">0</strong>
+          <span class="meta">Registered patient accounts</span>
+        </article>
+        <article class="metric">
+          <strong id="metricDoctors">0</strong>
+          <span class="meta">Doctors in the active directory</span>
+        </article>
+        <article class="metric">
+          <strong id="metricSlots">0</strong>
+          <span class="meta">Open booking time slots</span>
+        </article>
+        <article class="metric">
+          <strong id="metricAppointments">0</strong>
+          <span class="meta">Confirmed appointments on file</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Doctor Directory</h2>
+              <p>Doctors added here appear in the patient appointment wizard.</p>
+            </div>
+          </div>
+
+          <h3 class="subhead">Add doctor</h3>
+          <form id="doctorForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="doctorSpecialty">Specialty</label>
+                <select id="doctorSpecialty">
+                  <option value="general">General Medicine</option>
+                  <option value="dermatology">Dermatology</option>
+                  <option value="pediatrics">Pediatrics</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="doctorName">Doctor name</label>
+                <input id="doctorName" type="text" placeholder="Dr. Maya Chen">
+              </div>
+              <div class="field full">
+                <label for="doctorDetail">Doctor detail</label>
+                <input id="doctorDetail" type="text" placeholder="Primary care - 11 years experience">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Add Doctor</button>
+            </div>
+            <div id="doctorStatus" class="status" aria-live="polite"></div>
+          </form>
+
+          <div id="doctorList" class="list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Appointment Queue</h2>
+              <p>Confirmed bookings from the patient wizard appear here.</p>
+            </div>
+            <button id="clearAppointmentsBtn" class="btn btn-danger" type="button">Clear All Appointments</button>
+          </div>
+          <div id="appointmentList" class="list"></div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Patient Accounts</h2>
+              <p>Review the users registered through the HealthSync login flow.</p>
+            </div>
+          </div>
+          <div id="patientList" class="list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Booking Time Slots</h2>
+              <p>These slots are used by the patient scheduling wizard.</p>
+            </div>
+          </div>
+
+          <form id="slotForm">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="slotValue">Time slot</label>
+                <input id="slotValue" type="text" placeholder="4:30 PM">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Add Time Slot</button>
+            </div>
+            <div id="slotStatus" class="status" aria-live="polite"></div>
+          </form>
+
+          <div id="slotList" class="list"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Front Desk Bulletin</h2>
+              <p>Save a clinic note for admin reference during the session.</p>
+            </div>
+          </div>
+
+          <form id="bulletinForm">
+            <div class="field">
+              <label for="bulletinInput">Bulletin</label>
+              <textarea id="bulletinInput" placeholder="Add a clinic note for staff, scheduling, or reminders."></textarea>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save Bulletin</button>
+            </div>
+            <div id="bulletinStatus" class="status" aria-live="polite"></div>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SESSION_KEY = "healthsync-active-user";
+    const SESSION_DATA_KEY = "healthsync-session";
+    const USERS_KEY = "healthsync-users";
+    const DOCTORS_KEY = "healthsync-doctors";
+    const SLOTS_KEY = "healthsync-time-slots";
+    const APPOINTMENTS_KEY = "healthsync-appointments";
+    const BULLETIN_KEY = "healthsync-admin-bulletin";
+
+    const defaultDoctors = {
+      general: [
+        { id: "maya-chen", name: "Dr. Maya Chen", detail: "Primary care - 11 years experience" },
+        { id: "owen-brooks", name: "Dr. Owen Brooks", detail: "Internal medicine - Same-day consults" }
+      ],
+      dermatology: [
+        { id: "samuel-hart", name: "Dr. Samuel Hart", detail: "Dermatology - Skin treatment specialist" },
+        { id: "lina-ford", name: "Dr. Lina Ford", detail: "Dermatology - Acne and care plans" }
+      ],
+      pediatrics: [
+        { id: "noah-rivera", name: "Dr. Noah Rivera", detail: "Pediatrics - Child wellness visits" },
+        { id: "ava-morris", name: "Dr. Ava Morris", detail: "Pediatrics - Growth and follow-up care" }
+      ]
+    };
+
+    const specialtyLabels = {
+      general: "General Medicine",
+      dermatology: "Dermatology",
+      pediatrics: "Pediatrics"
+    };
+
+    const defaultSlots = ["9:00 AM", "10:30 AM", "1:15 PM", "3:45 PM"];
+
+    const adminBadge = document.getElementById("adminBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const metricPatients = document.getElementById("metricPatients");
+    const metricDoctors = document.getElementById("metricDoctors");
+    const metricSlots = document.getElementById("metricSlots");
+    const metricAppointments = document.getElementById("metricAppointments");
+    const patientList = document.getElementById("patientList");
+    const doctorList = document.getElementById("doctorList");
+    const slotList = document.getElementById("slotList");
+    const appointmentList = document.getElementById("appointmentList");
+    const doctorForm = document.getElementById("doctorForm");
+    const doctorSpecialty = document.getElementById("doctorSpecialty");
+    const doctorName = document.getElementById("doctorName");
+    const doctorDetail = document.getElementById("doctorDetail");
+    const doctorStatus = document.getElementById("doctorStatus");
+    const slotForm = document.getElementById("slotForm");
+    const slotValue = document.getElementById("slotValue");
+    const slotStatus = document.getElementById("slotStatus");
+    const bulletinForm = document.getElementById("bulletinForm");
+    const bulletinInput = document.getElementById("bulletinInput");
+    const bulletinStatus = document.getElementById("bulletinStatus");
+    const clearAppointmentsBtn = document.getElementById("clearAppointmentsBtn");
+
+    function getSession() {
+      const raw = sessionStorage.getItem(SESSION_DATA_KEY);
+
+      if (!raw) {
+        const legacyEmail = sessionStorage.getItem(SESSION_KEY);
+        return legacyEmail ? { email: legacyEmail, fullName: legacyEmail, role: "patient" } : null;
+      }
+
+      try {
+        return JSON.parse(raw);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    const activeSession = getSession();
+
+    if (!activeSession) {
+      window.location.href = "login.html";
+    }
+
+    if (activeSession && activeSession.role !== "admin") {
+      window.location.href = "index.html";
+    }
+
+    function setStatus(node, message, type) {
+      node.textContent = message;
+      node.className = "status" + (type ? " " + type : "");
+    }
+
+    function getUsers() {
+      const raw = localStorage.getItem(USERS_KEY);
+
+      if (!raw) {
+        return [];
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function getDoctors() {
+      const raw = localStorage.getItem(DOCTORS_KEY);
+
+      if (!raw) {
+        return JSON.parse(JSON.stringify(defaultDoctors));
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : JSON.parse(JSON.stringify(defaultDoctors));
+      } catch (error) {
+        return JSON.parse(JSON.stringify(defaultDoctors));
+      }
+    }
+
+    function saveDoctors(doctors) {
+      localStorage.setItem(DOCTORS_KEY, JSON.stringify(doctors));
+    }
+
+    function getSlots() {
+      const raw = localStorage.getItem(SLOTS_KEY);
+
+      if (!raw) {
+        return defaultSlots.slice();
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : defaultSlots.slice();
+      } catch (error) {
+        return defaultSlots.slice();
+      }
+    }
+
+    function saveSlots(slots) {
+      localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
+    }
+
+    function getAppointments() {
+      const raw = localStorage.getItem(APPOINTMENTS_KEY);
+
+      if (!raw) {
+        return [];
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveAppointments(appointments) {
+      localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(appointments));
+    }
+
+    function getBulletin() {
+      return localStorage.getItem(BULLETIN_KEY) || "";
+    }
+
+    function saveBulletin(value) {
+      localStorage.setItem(BULLETIN_KEY, value);
+    }
+
+    function formatWhen(value) {
+      if (!value) {
+        return "No timestamp";
+      }
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return value;
+      }
+
+      return date.toLocaleString();
+    }
+
+    function specialtyChip(key) {
+      return '<span class="chip">' + specialtyLabels[key] + '</span>';
+    }
+
+    function renderMetrics() {
+      const users = getUsers();
+      const doctors = getDoctors();
+      const slots = getSlots();
+      const appointments = getAppointments();
+      const doctorCount = Object.keys(doctors).reduce(function (total, key) {
+        return total + (Array.isArray(doctors[key]) ? doctors[key].length : 0);
+      }, 0);
+
+      metricPatients.textContent = users.length;
+      metricDoctors.textContent = doctorCount;
+      metricSlots.textContent = slots.length;
+      metricAppointments.textContent = appointments.length;
+    }
+
+    function renderPatients() {
+      const users = getUsers();
+      patientList.innerHTML = "";
+
+      if (!users.length) {
+        patientList.innerHTML = '<div class="empty">No registered patient accounts yet.</div>';
+        return;
+      }
+
+      users.forEach(function (user) {
+        const item = document.createElement("article");
+        item.className = "list-item";
+        item.innerHTML =
+          '<div class="list-top">' +
+          '<div><strong>' + (user.fullName || user.email) + '</strong><div class="list-copy">' + user.email + '</div></div>' +
+          '<span class="chip success">' + (user.role || "patient") + '</span>' +
+          '</div>';
+        patientList.appendChild(item);
+      });
+    }
+
+    function renderDoctors() {
+      const doctors = getDoctors();
+      doctorList.innerHTML = "";
+
+      Object.keys(specialtyLabels).forEach(function (specialtyKey) {
+        const group = Array.isArray(doctors[specialtyKey]) ? doctors[specialtyKey] : [];
+
+        group.forEach(function (doctor) {
+          const item = document.createElement("article");
+          item.className = "list-item";
+          item.innerHTML =
+            '<div class="list-top">' +
+            '<div><strong>' + doctor.name + '</strong><div class="list-copy">' + doctor.detail + '</div></div>' +
+            specialtyChip(specialtyKey) +
+            '</div>' +
+            '<div class="actions-row"><button class="btn btn-danger" type="button" data-doctor-id="' + doctor.id + '" data-specialty="' + specialtyKey + '">Remove</button></div>';
+          doctorList.appendChild(item);
+        });
+      });
+
+      if (!doctorList.children.length) {
+        doctorList.innerHTML = '<div class="empty">No doctors configured.</div>';
+      }
+    }
+
+    function renderSlots() {
+      const slots = getSlots();
+      slotList.innerHTML = "";
+
+      slots.forEach(function (slot) {
+        const item = document.createElement("article");
+        item.className = "list-item";
+        item.innerHTML =
+          '<div class="list-top">' +
+          '<div><strong>' + slot + '</strong><div class="list-copy">Active scheduling window for patient bookings.</div></div>' +
+          '<span class="chip warn">Open Slot</span>' +
+          '</div>' +
+          '<div class="actions-row"><button class="btn btn-danger" type="button" data-slot="' + slot + '">Remove</button></div>';
+        slotList.appendChild(item);
+      });
+
+      if (!slots.length) {
+        slotList.innerHTML = '<div class="empty">No time slots available. Add one to reopen patient booking.</div>';
+      }
+    }
+
+    function renderAppointments() {
+      const appointments = getAppointments();
+      appointmentList.innerHTML = "";
+
+      if (!appointments.length) {
+        appointmentList.innerHTML = '<div class="empty">No confirmed appointments yet.</div>';
+        return;
+      }
+
+      appointments.forEach(function (appointment, index) {
+        const item = document.createElement("article");
+        item.className = "appointment-card";
+        item.innerHTML =
+          '<div class="appointment-top">' +
+          '<div><strong>' + appointment.patientName + '</strong><div class="appointment-meta">' + appointment.patientEmail + '</div></div>' +
+          '<span class="chip ' + (appointment.status === "Completed" ? 'success' : 'warn') + '">' + appointment.status + '</span>' +
+          '</div>' +
+          '<div class="appointment-meta">' + appointment.specialtyTitle + ' with ' + appointment.doctorName + ' at ' + appointment.time + '</div>' +
+          '<div class="appointment-meta">Booked: ' + formatWhen(appointment.createdAt) + '</div>' +
+          '<div class="actions-row">' +
+          '<button class="btn btn-secondary" type="button" data-complete-index="' + index + '">Mark Completed</button>' +
+          '<button class="btn btn-danger" type="button" data-remove-index="' + index + '">Remove</button>' +
+          '</div>';
+        appointmentList.appendChild(item);
+      });
+    }
+
+    function renderBulletin() {
+      bulletinInput.value = getBulletin();
+    }
+
+    function renderAll() {
+      adminBadge.textContent = "Admin: " + (activeSession.fullName || activeSession.email);
+      renderMetrics();
+      renderPatients();
+      renderDoctors();
+      renderSlots();
+      renderAppointments();
+      renderBulletin();
+    }
+
+    doctorForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const specialty = doctorSpecialty.value;
+      const name = doctorName.value.trim();
+      const detail = doctorDetail.value.trim();
+
+      if (!name || !detail) {
+        setStatus(doctorStatus, "Enter both doctor name and detail.", "error");
+        return;
+      }
+
+      const doctors = getDoctors();
+      const safeId = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const group = Array.isArray(doctors[specialty]) ? doctors[specialty] : [];
+
+      group.push({
+        id: safeId + "-" + Date.now(),
+        name: name,
+        detail: detail
+      });
+
+      doctors[specialty] = group;
+      saveDoctors(doctors);
+      doctorForm.reset();
+      doctorSpecialty.value = specialty;
+      setStatus(doctorStatus, "Doctor added to the active directory.", "success");
+      renderAll();
+    });
+
+    doctorList.addEventListener("click", function (event) {
+      const removeButton = event.target.closest("button[data-doctor-id]");
+
+      if (!removeButton) {
+        return;
+      }
+
+      const specialty = removeButton.getAttribute("data-specialty");
+      const doctorId = removeButton.getAttribute("data-doctor-id");
+      const doctors = getDoctors();
+      doctors[specialty] = (doctors[specialty] || []).filter(function (doctor) {
+        return doctor.id !== doctorId;
+      });
+      saveDoctors(doctors);
+      renderAll();
+    });
+
+    slotForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const value = slotValue.value.trim();
+
+      if (!value) {
+        setStatus(slotStatus, "Enter a time slot to add.", "error");
+        return;
+      }
+
+      const slots = getSlots();
+
+      if (slots.some(function (slot) { return slot.toLowerCase() === value.toLowerCase(); })) {
+        setStatus(slotStatus, "That time slot already exists.", "error");
+        return;
+      }
+
+      slots.push(value);
+      saveSlots(slots);
+      slotForm.reset();
+      setStatus(slotStatus, "Time slot added for patient bookings.", "success");
+      renderAll();
+    });
+
+    slotList.addEventListener("click", function (event) {
+      const removeButton = event.target.closest("button[data-slot]");
+
+      if (!removeButton) {
+        return;
+      }
+
+      const targetSlot = removeButton.getAttribute("data-slot");
+      const slots = getSlots().filter(function (slot) {
+        return slot !== targetSlot;
+      });
+      saveSlots(slots);
+      renderAll();
+    });
+
+    bulletinForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      saveBulletin(bulletinInput.value.trim());
+      setStatus(bulletinStatus, "Bulletin saved.", "success");
+    });
+
+    appointmentList.addEventListener("click", function (event) {
+      const completeButton = event.target.closest("button[data-complete-index]");
+      const removeButton = event.target.closest("button[data-remove-index]");
+      const appointments = getAppointments();
+
+      if (completeButton) {
+        const index = Number(completeButton.getAttribute("data-complete-index"));
+
+        if (!Number.isNaN(index) && appointments[index]) {
+          appointments[index].status = "Completed";
+          saveAppointments(appointments);
+          renderAll();
+        }
+
+        return;
+      }
+
+      if (removeButton) {
+        const index = Number(removeButton.getAttribute("data-remove-index"));
+
+        if (!Number.isNaN(index)) {
+          appointments.splice(index, 1);
+          saveAppointments(appointments);
+          renderAll();
+        }
+      }
+    });
+
+    clearAppointmentsBtn.addEventListener("click", function () {
+      saveAppointments([]);
+      renderAll();
+    });
+
+    logoutBtn.addEventListener("click", function () {
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_DATA_KEY);
+      window.location.href = "login.html";
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

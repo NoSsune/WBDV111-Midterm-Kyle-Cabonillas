@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthSync Clinic | Appointment Wizard</title>
+  <style>
+    :root {
+      --bg: #f5fafe;
+      --bg-2: #eaf3fb;
+      --card: #ffffff;
+      --card-soft: #f8fcff;
+      --border: rgba(28, 91, 149, 0.12);
+      --text: #17324a;
+      --muted: #65819a;
+      --blue: #2d8cff;
+      --blue-deep: #1f5f9f;
+      --blue-soft: #e7f3ff;
+      --green: #23b26d;
+      --shadow: 0 22px 60px rgba(31, 95, 159, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px 24px 80px;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 12%, rgba(45, 140, 255, 0.08), transparent 16%),
+        radial-gradient(circle at 88% 16%, rgba(35, 178, 109, 0.08), transparent 14%),
+        linear-gradient(180deg, #fbfeff 0%, var(--bg) 56%, var(--bg-2) 100%);
+    }
+
+    .page {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 22px;
+    }
+
+    .topbar,
+    .hero,
+    .wizard-card,
+    .panel,
+    .choice-card,
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+      position: sticky;
+      top: 12px;
+      z-index: 6;
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--blue-deep);
+    }
+
+    .flow {
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .user-tools {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .logout-btn,
+    .primary-btn,
+    .secondary-btn,
+    .choice-btn {
+      border: none;
+      cursor: pointer;
+      font: inherit;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .logout-btn:hover,
+    .primary-btn:hover,
+    .secondary-btn:hover,
+    .choice-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .logout-btn,
+    .secondary-btn {
+      border-radius: 16px;
+      padding: 12px 16px;
+      background: rgba(28, 91, 149, 0.08);
+      color: var(--blue-deep);
+      font-weight: 800;
+    }
+
+    .primary-btn,
+    .choice-btn {
+      border-radius: 16px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, var(--blue), #71b6ff);
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 14px 26px rgba(45, 140, 255, 0.18);
+    }
+
+    .hero {
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: center;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(45, 140, 255, 0.1), transparent 20%),
+        linear-gradient(135deg, #ffffff 0%, #f6fbff 100%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 18px 0 14px;
+      max-width: 620px;
+      font-size: clamp(2.6rem, 5vw, 4.6rem);
+      line-height: 0.94;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 620px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hero-stat {
+      padding: 18px;
+      border-radius: 24px;
+      background: var(--card-soft);
+      border: 1px solid rgba(45, 140, 255, 0.1);
+    }
+
+    .hero-stat strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--blue-deep);
+      font-size: 1.15rem;
+    }
+
+    .hero-stat span {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .wizard-card,
+    .panel {
+      padding: 24px;
+    }
+
+    .wizard-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .wizard-head h2,
+    .panel h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+    }
+
+    .step-count {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.85rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .progress {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(45, 140, 255, 0.1);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(135deg, var(--blue), #79beff);
+      border-radius: inherit;
+      transition: width 0.25s ease;
+    }
+
+    .question-label {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .question-title {
+      margin: 12px 0 10px;
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+
+    .question-copy {
+      margin: 0 0 20px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .choice-card {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      background: var(--card-soft);
+    }
+
+    .choice-card strong {
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .choice-card span {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .wizard-actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .summary-card {
+      margin-top: 18px;
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+      background: var(--card-soft);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(28, 91, 149, 0.14);
+      color: var(--muted);
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .summary-row strong {
+      color: var(--text);
+    }
+
+    .doctor-list,
+    .history-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .doctor-item,
+    .history-item {
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: var(--card-soft);
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .doctor-item strong,
+    .history-item strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .status-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(231, 243, 255, 0.9), rgba(255, 255, 255, 0.92));
+      color: var(--blue-deep);
+      line-height: 1.7;
+      min-height: 80px;
+    }
+
+    @media (max-width: 1080px) {
+      .topbar,
+      .hero,
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .flow {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 14px;
+      }
+
+      .hero,
+      .wizard-card,
+      .panel {
+        padding: 20px;
+      }
+
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">HealthSync Clinic</div>
+      <div class="flow">Select Specialty -> Pick Doctor -> Choose Time -> Confirm Appointment</div>
+      <div class="user-tools">
+        <div id="userBadge" class="badge"></div>
+        <button id="logoutBtn" class="logout-btn" type="button">Log Out</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Step-By-Step Appointment Wizard</div>
+        <h1>One calm question at a time for faster clinic booking.</h1>
+        <p>HealthSync Clinic replaces long medical forms with a guided appointment path. Patients move screen by screen through specialty, doctor, time, and final confirmation, while the side panel keeps staff and visit history visible.</p>
+      </div>
+
+      <div class="hero-stats">
+        <article class="hero-stat">
+          <strong>Specialty</strong>
+          <span>Start with the exact care lane you need.</span>
+        </article>
+        <article class="hero-stat">
+          <strong>Staff</strong>
+          <span>See doctors matched to the selected specialty.</span>
+        </article>
+        <article class="hero-stat">
+          <strong>Availability</strong>
+          <span>Pick open times and confirm with less friction.</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="content">
+      <section class="wizard-card">
+        <div class="wizard-head">
+          <h2>Appointment Wizard</h2>
+          <div id="stepCount" class="step-count">Step 1 of 4</div>
+        </div>
+
+        <div class="progress"><span id="progressFill"></span></div>
+
+        <div class="question-label" id="questionLabel">Specialty</div>
+        <h3 class="question-title" id="questionTitle">What kind of care do you need today?</h3>
+        <p class="question-copy" id="questionCopy">Choose the specialty first so we can narrow the doctors and times for you.</p>
+
+        <div id="choiceGrid" class="choice-grid"></div>
+
+        <div class="wizard-actions">
+          <button id="backBtn" class="secondary-btn" type="button">Back</button>
+          <button id="nextBtn" class="primary-btn" type="button">Next</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Appointment Summary</h2>
+        <p>Your selections update as you move through the wizard.</p>
+
+        <article class="summary-card">
+          <div class="summary-row"><span>Specialty</span><strong id="summarySpecialty">Not selected</strong></div>
+          <div class="summary-row"><span>Doctor</span><strong id="summaryDoctor">Not selected</strong></div>
+          <div class="summary-row"><span>Time</span><strong id="summaryTime">Not selected</strong></div>
+          <div class="summary-row"><span>Status</span><strong id="summaryStatus">In progress</strong></div>
+        </article>
+
+        <div class="status-box" id="statusBox">Select a specialty to begin the appointment booking process.</div>
+
+        <h2 style="margin-top: 24px;">Available Staff</h2>
+        <p>Doctors update based on the specialty you choose.</p>
+        <div id="doctorList" class="doctor-list"></div>
+
+        <h2 style="margin-top: 24px;">Visit History</h2>
+        <p>Quick mock history panel for returning patients.</p>
+        <div class="history-list">
+          <article class="history-item">
+            <strong>General Checkup • March 12</strong>
+            Annual wellness review with Dr. Maya Chen.
+          </article>
+          <article class="history-item">
+            <strong>Dermatology Follow-up • January 28</strong>
+            Skin care plan reviewed with Dr. Samuel Hart.
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const SESSION_KEY = "healthsync-active-user";
+    const SESSION_DATA_KEY = "healthsync-session";
+    const DOCTORS_KEY = "healthsync-doctors";
+    const SLOTS_KEY = "healthsync-time-slots";
+    const APPOINTMENTS_KEY = "healthsync-appointments";
+
+    const userBadge = document.getElementById("userBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const stepCount = document.getElementById("stepCount");
+    const progressFill = document.getElementById("progressFill");
+    const questionLabel = document.getElementById("questionLabel");
+    const questionTitle = document.getElementById("questionTitle");
+    const questionCopy = document.getElementById("questionCopy");
+    const choiceGrid = document.getElementById("choiceGrid");
+    const backBtn = document.getElementById("backBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const summarySpecialty = document.getElementById("summarySpecialty");
+    const summaryDoctor = document.getElementById("summaryDoctor");
+    const summaryTime = document.getElementById("summaryTime");
+    const summaryStatus = document.getElementById("summaryStatus");
+    const statusBox = document.getElementById("statusBox");
+    const doctorList = document.getElementById("doctorList");
+
+    const defaultSpecialties = [
+      {
+        id: "general",
+        title: "General Medicine",
+        copy: "Routine checkups, common symptoms, and overall wellness care.",
+        doctors: [
+          { id: "maya-chen", name: "Dr. Maya Chen", detail: "Primary care • 11 years experience" },
+          { id: "owen-brooks", name: "Dr. Owen Brooks", detail: "Internal medicine • Same-day consults" }
+        ]
+      },
+      {
+        id: "dermatology",
+        title: "Dermatology",
+        copy: "Skin concerns, follow-ups, and treatment planning.",
+        doctors: [
+          { id: "samuel-hart", name: "Dr. Samuel Hart", detail: "Dermatology • Skin treatment specialist" },
+          { id: "lina-ford", name: "Dr. Lina Ford", detail: "Dermatology • Acne and care plans" }
+        ]
+      },
+      {
+        id: "pediatrics",
+        title: "Pediatrics",
+        copy: "Children's consultations, wellness checks, and family guidance.",
+        doctors: [
+          { id: "noah-rivera", name: "Dr. Noah Rivera", detail: "Pediatrics • Child wellness visits" },
+          { id: "ava-morris", name: "Dr. Ava Morris", detail: "Pediatrics • Growth and follow-up care" }
+        ]
+      }
+    ];
+
+    const defaultTimeSlots = [
+      "9:00 AM",
+      "10:30 AM",
+      "1:15 PM",
+      "3:45 PM"
+    ];
+
+    function getSession() {
+      const raw = sessionStorage.getItem(SESSION_DATA_KEY);
+
+      if (!raw) {
+        const legacyEmail = sessionStorage.getItem(SESSION_KEY);
+        return legacyEmail ? { email: legacyEmail, fullName: legacyEmail, role: "patient" } : null;
+      }
+
+      try {
+        return JSON.parse(raw);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    const activeSession = getSession();
+
+    if (!activeSession) {
+      window.location.href = "login.html";
+    }
+
+    if (activeSession && activeSession.role === "admin") {
+      window.location.href = "admin.html";
+    }
+
+    function getManagedDoctors() {
+      const raw = localStorage.getItem(DOCTORS_KEY);
+
+      if (!raw) {
+        return null;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function getManagedTimeSlots() {
+      const raw = localStorage.getItem(SLOTS_KEY);
+
+      if (!raw) {
+        return null;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function getAppointments() {
+      const raw = localStorage.getItem(APPOINTMENTS_KEY);
+
+      if (!raw) {
+        return [];
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveAppointments(appointments) {
+      localStorage.setItem(APPOINTMENTS_KEY, JSON.stringify(appointments));
+    }
+
+    const specialties = defaultSpecialties.map(function (specialty) {
+      const managedDoctors = getManagedDoctors();
+
+      return {
+        id: specialty.id,
+        title: specialty.title,
+        copy: specialty.copy,
+        doctors: managedDoctors && Array.isArray(managedDoctors[specialty.id]) && managedDoctors[specialty.id].length
+          ? managedDoctors[specialty.id]
+          : specialty.doctors
+      };
+    });
+
+    const timeSlots = getManagedTimeSlots() || defaultTimeSlots;
+
+    const state = {
+      step: 0,
+      specialty: null,
+      doctor: null,
+      time: null
+    };
+
+    const steps = [
+      {
+        label: "Specialty",
+        title: "What kind of care do you need today?",
+        copy: "Choose the specialty first so we can narrow the doctors and times for you."
+      },
+      {
+        label: "Doctor",
+        title: "Which doctor would you like to see?",
+        copy: "Pick from the available staff matched to your selected specialty."
+      },
+      {
+        label: "Time",
+        title: "What appointment time works best for you?",
+        copy: "Choose one of today's open slots for your visit."
+      },
+      {
+        label: "Confirm",
+        title: "Review and confirm your appointment.",
+        copy: "Make sure everything looks right, then confirm the clinic booking."
+      }
+    ];
+
+    function renderDoctorList() {
+      const specialty = specialties.find(function (item) {
+        return item.id === state.specialty;
+      }) || specialties[0];
+
+      doctorList.innerHTML = "";
+
+      specialty.doctors.forEach(function (doctor) {
+        const item = document.createElement("article");
+        item.className = "doctor-item";
+        item.innerHTML = "<strong>" + doctor.name + "</strong>" + doctor.detail;
+        doctorList.appendChild(item);
+      });
+    }
+
+    function updateSummary() {
+      const specialty = specialties.find(function (item) {
+        return item.id === state.specialty;
+      });
+      const doctor = specialty ? specialty.doctors.find(function (item) {
+        return item.id === state.doctor;
+      }) : null;
+
+      summarySpecialty.textContent = specialty ? specialty.title : "Not selected";
+      summaryDoctor.textContent = doctor ? doctor.name : "Not selected";
+      summaryTime.textContent = state.time || "Not selected";
+      summaryStatus.textContent = state.step === 3 && state.specialty && state.doctor && state.time ? "Ready to confirm" : "In progress";
+    }
+
+    function choiceCard(title, copy, onClickText, selected) {
+      return (
+        '<article class="choice-card">' +
+        "<strong>" + title + "</strong>" +
+        "<span>" + copy + "</span>" +
+        '<button class="choice-btn" type="button"' + (selected ? ' data-selected="true"' : "") + ">" + onClickText + "</button>" +
+        "</article>"
+      );
+    }
+
+    function renderStep() {
+      const step = steps[state.step];
+      stepCount.textContent = "Step " + (state.step + 1) + " of 4";
+      progressFill.style.width = (((state.step + 1) / steps.length) * 100) + "%";
+      questionLabel.textContent = step.label;
+      questionTitle.textContent = step.title;
+      questionCopy.textContent = step.copy;
+      backBtn.disabled = state.step === 0;
+      backBtn.style.opacity = state.step === 0 ? "0.5" : "1";
+
+      choiceGrid.innerHTML = "";
+
+      if (state.step === 0) {
+        specialties.forEach(function (specialty) {
+          const card = document.createElement("div");
+          card.innerHTML = choiceCard(
+            specialty.title,
+            specialty.copy,
+            state.specialty === specialty.id ? "Selected" : "Choose Specialty",
+            state.specialty === specialty.id
+          );
+          card.querySelector("button").addEventListener("click", function () {
+            state.specialty = specialty.id;
+            state.doctor = null;
+            state.time = null;
+            renderDoctorList();
+            updateSummary();
+            statusBox.textContent = specialty.title + " selected. Next, choose your doctor.";
+            renderStep();
+          });
+          choiceGrid.appendChild(card.firstChild);
+        });
+      }
+
+      if (state.step === 1) {
+        const selectedSpecialty = specialties.find(function (item) {
+          return item.id === state.specialty;
+        });
+
+        if (!selectedSpecialty) {
+          choiceGrid.innerHTML = '<article class="choice-card"><strong>Choose a specialty first</strong><span>Go back one step and select the care area you need.</span></article>';
+        } else {
+          selectedSpecialty.doctors.forEach(function (doctor) {
+            const card = document.createElement("div");
+            card.innerHTML = choiceCard(
+              doctor.name,
+              doctor.detail,
+              state.doctor === doctor.id ? "Selected" : "Choose Doctor",
+              state.doctor === doctor.id
+            );
+            card.querySelector("button").addEventListener("click", function () {
+              state.doctor = doctor.id;
+              state.time = null;
+              updateSummary();
+              statusBox.textContent = doctor.name + " selected. Now choose an available time.";
+              renderStep();
+            });
+            choiceGrid.appendChild(card.firstChild);
+          });
+        }
+      }
+
+      if (state.step === 2) {
+        timeSlots.forEach(function (slot) {
+          const card = document.createElement("div");
+          card.innerHTML = choiceCard(
+            slot,
+            "Available appointment window for your selected doctor.",
+            state.time === slot ? "Selected" : "Choose Time",
+            state.time === slot
+          );
+          card.querySelector("button").addEventListener("click", function () {
+            state.time = slot;
+            updateSummary();
+            statusBox.textContent = slot + " selected. Review your booking on the next screen.";
+            renderStep();
+          });
+          choiceGrid.appendChild(card.firstChild);
+        });
+      }
+
+      if (state.step === 3) {
+        const specialty = specialties.find(function (item) {
+          return item.id === state.specialty;
+        });
+        const doctor = specialty ? specialty.doctors.find(function (item) {
+          return item.id === state.doctor;
+        }) : null;
+
+        const card = document.createElement("article");
+        card.className = "choice-card";
+        card.innerHTML =
+          "<strong>Confirm Appointment</strong>" +
+          "<span>" +
+          "Specialty: " + (specialty ? specialty.title : "Not selected") + "<br>" +
+          "Doctor: " + (doctor ? doctor.name : "Not selected") + "<br>" +
+          "Time: " + (state.time || "Not selected") +
+          "</span>" +
+          '<button class="choice-btn" type="button">Confirm Appointment</button>';
+        card.querySelector("button").addEventListener("click", function () {
+          if (!specialty || !doctor || !state.time) {
+            statusBox.textContent = "Complete the previous steps before confirming the appointment.";
+            return;
+          }
+
+          const appointments = getAppointments();
+          appointments.unshift({
+            patientName: activeSession.fullName || activeSession.email,
+            patientEmail: activeSession.email,
+            specialtyId: specialty.id,
+            specialtyTitle: specialty.title,
+            doctorId: doctor.id,
+            doctorName: doctor.name,
+            time: state.time,
+            createdAt: new Date().toISOString(),
+            status: "Confirmed"
+          });
+          saveAppointments(appointments);
+          summaryStatus.textContent = "Confirmed";
+          statusBox.textContent =
+            "Appointment confirmed with " + doctor.name + " for " + specialty.title +
+            " at " + state.time + ". A confirmation has been prepared for your clinic visit and added to the admin schedule.";
+        });
+        choiceGrid.appendChild(card);
+      }
+
+      updateSummary();
+    }
+
+    nextBtn.addEventListener("click", function () {
+      if (state.step === 0 && !state.specialty) {
+        statusBox.textContent = "Choose a specialty before moving to the next step.";
+        return;
+      }
+
+      if (state.step === 1 && !state.doctor) {
+        statusBox.textContent = "Pick a doctor before moving forward.";
+        return;
+      }
+
+      if (state.step === 2 && !state.time) {
+        statusBox.textContent = "Choose a time slot before continuing.";
+        return;
+      }
+
+      if (state.step < steps.length - 1) {
+        state.step += 1;
+        renderStep();
+      }
+    });
+
+    backBtn.addEventListener("click", function () {
+      if (state.step > 0) {
+        state.step -= 1;
+        renderStep();
+      }
+    });
+
+    logoutBtn.addEventListener("click", function () {
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_DATA_KEY);
+      window.location.href = "login.html";
+    });
+
+    userBadge.textContent = "Signed in: " + (activeSession.fullName || activeSession.email);
+    renderDoctorList();
+    renderStep();
+  </script>
+</body>
+</html>
