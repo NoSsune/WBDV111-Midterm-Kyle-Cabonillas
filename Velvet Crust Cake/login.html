@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Velvet Crust Cakes | Login</title>
+  <style>
+    :root {
+      --bg-1: #2e171a;
+      --bg-2: #6f2c36;
+      --glass: rgba(255, 248, 241, 0.18);
+      --glass-strong: rgba(255, 248, 241, 0.26);
+      --cream: #f7e8d7;
+      --cream-deep: #e8d3bc;
+      --text: #fff8f4;
+      --muted: #f3dfd4;
+      --accent: #b84459;
+      --accent-deep: #7b2334;
+      --shadow: 0 28px 70px rgba(37, 12, 18, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(247, 232, 215, 0.16), transparent 18%),
+        radial-gradient(circle at 82% 16%, rgba(184, 68, 89, 0.28), transparent 22%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2));
+    }
+
+    .shell {
+      width: min(1080px, 100%);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hero,
+    .card {
+      border: 1px solid rgba(255, 248, 241, 0.24);
+      border-radius: 34px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 38px;
+      position: relative;
+      overflow: hidden;
+      min-height: 720px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(12px);
+      opacity: 0.55;
+    }
+
+    .hero::before {
+      width: 220px;
+      height: 220px;
+      top: -40px;
+      right: -50px;
+      background: rgba(247, 232, 215, 0.18);
+    }
+
+    .hero::after {
+      width: 260px;
+      height: 260px;
+      left: -90px;
+      bottom: -110px;
+      background: rgba(123, 35, 52, 0.42);
+    }
+
+    .brand {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 248, 241, 0.12);
+      border: 1px solid rgba(255, 248, 241, 0.2);
+      color: var(--cream);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(2.8rem, 5vw, 5.2rem);
+      line-height: 0.94;
+      max-width: 540px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 540px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    .pill-row,
+    .feature-list {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 14px;
+    }
+
+    .pill-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 28px;
+    }
+
+    .pill,
+    .feature {
+      border-radius: 24px;
+      padding: 18px 20px;
+      background: rgba(84, 28, 39, 0.42);
+      border: 1px solid rgba(255, 248, 241, 0.14);
+    }
+
+    .pill strong,
+    .feature strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--cream);
+      font-size: 1rem;
+    }
+
+    .pill span,
+    .feature span {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .feature-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 24px;
+    }
+
+    .card {
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      background: var(--glass-strong);
+    }
+
+    .login-box {
+      width: min(100%, 420px);
+    }
+
+    .login-box h2 {
+      margin: 0 0 10px;
+      font-size: 2rem;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .login-box > p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .note {
+      margin-bottom: 20px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(255, 248, 241, 0.12);
+      border: 1px solid rgba(255, 248, 241, 0.16);
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .note strong {
+      color: var(--cream);
+    }
+
+    form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid rgba(255, 248, 241, 0.18);
+      background: rgba(71, 23, 33, 0.58);
+      border-radius: 18px;
+      padding: 15px 16px;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input::placeholder {
+      color: #efcfc5;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: rgba(247, 232, 215, 0.62);
+      box-shadow: 0 0 0 3px rgba(247, 232, 215, 0.12);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--cream), var(--cream-deep));
+      color: var(--accent-deep);
+      box-shadow: 0 14px 30px rgba(26, 7, 11, 0.24);
+    }
+
+    .secondary {
+      background: rgba(255, 248, 241, 0.14);
+      color: var(--cream);
+      border: 1px solid rgba(255, 248, 241, 0.16);
+    }
+
+    .status {
+      min-height: 18px;
+      color: var(--cream);
+      font-size: 0.92rem;
+    }
+
+    .status.error {
+      color: #ffd0d0;
+    }
+
+    .status.success {
+      color: #fff5d6;
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px;
+      }
+
+      .hero,
+      .card {
+        padding: 22px;
+      }
+
+      .pill-row,
+      .feature-list,
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="brand">
+        <div class="eyebrow">Bakery • Orders • Design • Pickup • Schedule</div>
+        <h1>Velvet Crust Cakes for every custom celebration.</h1>
+        <p>A floating glassmorphism login card introduces a soft cream-button experience, then takes customers into a cake ordering flow built for browsing designs, customizing flavors, scheduling pickup, and confirming the final order.</p>
+
+        <div class="pill-row">
+          <article class="pill">
+            <strong>Bakery</strong>
+            <span>Signature velvet sponge, polished finishes, and custom event-ready cakes.</span>
+          </article>
+          <article class="pill">
+            <strong>Schedule</strong>
+            <span>Choose your pickup day and preferred window right after design customization.</span>
+          </article>
+        </div>
+      </div>
+
+      <div class="feature-list">
+        <article class="feature">
+          <strong>Orders</strong>
+          <span>Fast static order flow for demos and classroom submissions.</span>
+        </article>
+        <article class="feature">
+          <strong>Design</strong>
+          <span>Pick a style card, then tailor cream, sponge, and event mood.</span>
+        </article>
+        <article class="feature">
+          <strong>Pickup</strong>
+          <span>Clear pickup scheduling with polished confirmation messaging.</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="login-box">
+        <h2>Welcome Back</h2>
+        <p>Sign in to continue to the Velvet Crust Cakes bakery dashboard.</p>
+
+        <div class="note">
+          <strong>Demo login</strong><br>
+          Email: `demo@velvetcrust.com`<br>
+          Password: `VelvetCake123`
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="you@velvetcrust.com" required>
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="Enter your password" required>
+          </div>
+          <div class="row">
+            <button class="primary" type="submit">Log In</button>
+            <button class="secondary" type="button" id="guestBtn">Enter as Guest</button>
+          </div>
+          <div id="status" class="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SESSION_KEY = "velvet-crust-active-user";
+    const DEMO_EMAIL = "demo@velvetcrust.com";
+    const DEMO_PASSWORD = "VelvetCake123";
+
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const guestBtn = document.getElementById("guestBtn");
+    const statusBox = document.getElementById("status");
+
+    function setStatus(message, type) {
+      statusBox.textContent = message;
+      statusBox.className = "status" + (type ? " " + type : "");
+    }
+
+    function enterDashboard(userLabel) {
+      sessionStorage.setItem(SESSION_KEY, userLabel);
+      window.location.href = "index.html";
+    }
+
+    loginForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+
+      if (!email || !password) {
+        setStatus("Enter both email and password.", "error");
+        return;
+      }
+
+      if (email !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
+        setStatus("Use the demo account above or enter as guest.", "error");
+        return;
+      }
+
+      setStatus("Login successful. Opening the bakery dashboard...", "success");
+      window.setTimeout(function () {
+        enterDashboard(emailInput.value.trim());
+      }, 500);
+    });
+
+    guestBtn.addEventListener("click", function () {
+      setStatus("Opening the bakery dashboard as guest...", "success");
+      window.setTimeout(function () {
+        enterDashboard("guest@velvetcrust.com");
+      }, 300);
+    });
+
+    if (sessionStorage.getItem(SESSION_KEY)) {
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
