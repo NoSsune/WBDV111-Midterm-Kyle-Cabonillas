@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshBite Prep</title>
+  <style>
+    :root {
+      --bg: #f3f0e7;
+      --surface: rgba(240, 234, 220, 0.9);
+      --surface-strong: #f7f4ed;
+      --ink: #2a2529;
+      --muted: #5e6253;
+      --line: rgba(87, 98, 56, 0.18);
+      --accent: #576238;
+      --accent-dark: #434b2d;
+      --accent-soft: #e4deca;
+      --gold: #b7aa7b;
+      --shadow: 0 20px 50px rgba(42, 37, 41, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --nav-width: 272px;
+      --drawer-width: 360px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(243, 240, 231, 0.92), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(87, 98, 56, 0.16), transparent 26%),
+        linear-gradient(135deg, #f6f2ea 0%, #f3f0e7 50%, #f0eadc 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.drawer-open { overflow: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    .app-shell {
+      position: relative;
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      gap: 22px;
+    }
+
+    .sidebar {
+      width: var(--nav-width);
+      flex: 0 0 var(--nav-width);
+      background: rgba(42, 37, 41, 0.97);
+      color: #f3f0e7;
+      border-radius: var(--radius-xl);
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: sticky;
+      top: 24px;
+      height: calc(100vh - 48px);
+    }
+
+    .brand-mark { display: flex; align-items: center; gap: 14px; }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f3f0e7, #576238);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      box-shadow: inset 0 1px 10px rgba(255, 255, 255, 0.14);
+    }
+
+    .brand-copy h1 { font-size: 1.45rem; margin: 0; letter-spacing: 0.02em; }
+    .brand-copy p { margin: 4px 0 0; color: rgba(243, 240, 231, 0.78); font-size: 0.95rem; }
+    .nav-group { display: grid; gap: 12px; }
+
+    .nav-link {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus-visible,
+    .nav-link.active {
+      background: rgba(240, 234, 220, 0.12);
+      border-color: rgba(240, 234, 220, 0.26);
+      transform: translateX(4px);
+      outline: none;
+    }
+
+    .nav-link span {
+      display: block;
+      font-size: 0.82rem;
+      color: rgba(243, 240, 231, 0.7);
+      margin-top: 4px;
+    }
+
+    .sidebar-card {
+      margin-top: auto;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .sidebar-card strong { display: block; font-size: 1rem; margin-bottom: 8px; }
+    .sidebar-card p { margin: 0 0 14px; color: rgba(243, 240, 231, 0.74); line-height: 1.45; font-size: 0.92rem; }
+
+    .ghost-button,
+    .accent-button,
+    .chip,
+    .drawer-close {
+      border: 0;
+      cursor: pointer;
+      transition: transform 180ms ease, filter 180ms ease, background 180ms ease;
+    }
+
+    .ghost-button:hover,
+    .accent-button:hover,
+    .chip:hover,
+    .drawer-close:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.02);
+    }
+
+    .ghost-button {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 14px;
+    }
+
+    .content {
+      flex: 1;
+      min-width: 0;
+      padding-right: 8px;
+      transition: margin-right 260ms ease;
+    }
+
+    body.drawer-open .content { margin-right: calc(var(--drawer-width) + 12px); }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .headline { max-width: 760px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(87, 98, 56, 0.14);
+      color: var(--accent-dark);
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .headline h2 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.55rem);
+      line-height: 1.05;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .headline p {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.6;
+      max-width: 680px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .accent-button {
+      padding: 13px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #6d7552);
+      color: #fff;
+      box-shadow: 0 14px 26px rgba(87, 98, 56, 0.24);
+    }
+
+    .outline-button {
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(243, 240, 231, 0.78);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(290px, 0.8fr);
+      gap: 22px;
+    }
+
+    .main-stack, .aside-stack { display: grid; gap: 22px; align-content: start; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(87, 98, 56, 0.1);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-panel {
+      padding: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      inset: auto -20px -30px auto;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(183, 170, 123, 0.28), transparent 62%);
+      pointer-events: none;
+    }
+
+    .flow-header,
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .section-header h3, .flow-header h3 { margin: 0; font-size: 1.2rem; }
+    .section-header p, .flow-header p { margin: 4px 0 0; color: var(--muted); font-size: 0.93rem; }
+    .progress-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .progress-step {
+      padding: 18px;
+      background: linear-gradient(180deg, #f7f4ed, #ece5d5);
+      border-radius: 22px;
+      border: 1px solid rgba(87, 98, 56, 0.12);
+      min-height: 134px;
+      position: relative;
+      animation: rise 480ms ease both;
+    }
+
+    .progress-step:nth-child(2) { animation-delay: 60ms; }
+    .progress-step:nth-child(3) { animation-delay: 120ms; }
+    .progress-step:nth-child(4) { animation-delay: 180ms; }
+
+    .step-number {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .progress-step strong { display: block; margin-bottom: 8px; font-size: 1rem; }
+    .progress-step span { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+    .diet-filters { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(243, 240, 231, 0.92);
+      color: var(--ink);
+      border: 1px solid rgba(87, 98, 56, 0.12);
+    }
+
+    .chip.active { background: var(--accent); color: #f3f0e7; }
+    .meal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .source-credit {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(87, 98, 56, 0.08);
+      border: 1px solid rgba(87, 98, 56, 0.12);
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .source-credit strong {
+      color: var(--ink);
+    }
+
+    .meal-card {
+      background: var(--surface-strong);
+      border: 1px solid rgba(87, 98, 56, 0.1);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 14px 28px rgba(42, 37, 41, 0.08);
+      transition: transform 220ms ease, box-shadow 220ms ease;
+    }
+
+    .meal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px rgba(42, 37, 41, 0.12);
+    }
+
+    .meal-visual {
+      height: 190px;
+      position: relative;
+      overflow: hidden;
+      background: #ece5d5;
+    }
+
+    .meal-visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(160deg, rgba(0, 0, 0, 0.08), transparent 44%),
+        radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.42), transparent 18%);
+    }
+
+    .meal-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .meal-visual.salmon {
+      background:
+        radial-gradient(circle at 24% 30%, #f8d09a 0 16%, transparent 17%),
+        radial-gradient(circle at 52% 58%, #5f9f4e 0 18%, transparent 19%),
+        radial-gradient(circle at 75% 34%, #e68f54 0 22%, transparent 23%),
+        linear-gradient(135deg, #d86b49, #f3b26c 58%, #f5dfae 100%);
+    }
+
+    .meal-visual.bowl {
+      background:
+        radial-gradient(circle at 34% 38%, #d64a3a 0 14%, transparent 15%),
+        radial-gradient(circle at 61% 35%, #2a7e45 0 16%, transparent 17%),
+        radial-gradient(circle at 54% 67%, #f0db92 0 26%, transparent 27%),
+        linear-gradient(145deg, #844f35, #d9b07a 62%, #f4e3b2);
+    }
+
+    .meal-visual.wrap {
+      background:
+        radial-gradient(circle at 28% 48%, #75a355 0 18%, transparent 19%),
+        radial-gradient(circle at 58% 42%, #df8f48 0 22%, transparent 23%),
+        radial-gradient(circle at 70% 68%, #f2d9a0 0 16%, transparent 17%),
+        linear-gradient(150deg, #bd7642, #e6bb7f 58%, #f8ead0 100%);
+    }
+
+    .meal-visual.pasta {
+      background:
+        radial-gradient(circle at 32% 32%, #d45638 0 17%, transparent 18%),
+        radial-gradient(circle at 62% 58%, #6da65e 0 16%, transparent 17%),
+        radial-gradient(circle at 44% 64%, #efc85c 0 22%, transparent 23%),
+        linear-gradient(145deg, #905e33, #dcaa63 60%, #f8e6bc);
+    }
+
+    .meal-content { padding: 18px; }
+    .meal-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+
+    .meal-tag {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(87, 98, 56, 0.14);
+      color: var(--accent-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .meal-rating { color: var(--gold); font-size: 0.88rem; font-weight: 700; }
+    .meal-content h4 { margin: 0 0 8px; font-size: 1.08rem; }
+
+    .meal-content p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      min-height: 45px;
+    }
+
+    .macro-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .macro-row strong { color: var(--ink); }
+    .card-actions { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .card-actions .outline-button, .card-actions .accent-button { width: 100%; text-align: center; }
+    .summary-panel, .macros-panel, .delivery-panel { padding: 22px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+    .stat-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f7f4ed, #ece5d5);
+      border: 1px solid rgba(87, 98, 56, 0.1);
+    }
+
+    .stat-card span { display: block; color: var(--muted); font-size: 0.85rem; margin-bottom: 8px; }
+    .stat-card strong { font-size: 1.45rem; }
+    .macro-list { display: grid; gap: 14px; margin-top: 18px; }
+    .macro-item { display: grid; gap: 8px; }
+    .macro-item header { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 0.92rem; }
+    .macro-bar { height: 11px; border-radius: 999px; background: rgba(87, 98, 56, 0.12); overflow: hidden; }
+    .macro-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), #7a8560); }
+    .delivery-form { display: grid; gap: 14px; margin-top: 18px; }
+    .field-row { display: grid; gap: 8px; }
+    .field-row label { font-size: 0.92rem; color: var(--muted); }
+
+    .field-row input,
+    .field-row select {
+      border: 1px solid rgba(87, 98, 56, 0.14);
+      background: rgba(243, 240, 231, 0.96);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: var(--ink);
+    }
+
+    .delivery-note { margin: 0; font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+
+    .drawer {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      width: var(--drawer-width);
+      max-width: calc(100vw - 32px);
+      height: calc(100vh - 48px);
+      transform: translateX(calc(100% + 24px));
+      transition: transform 260ms ease;
+      z-index: 20;
+      background: rgba(243, 240, 231, 0.98);
+      border-radius: 30px;
+      box-shadow: 0 30px 55px rgba(42, 37, 41, 0.18);
+      border: 1px solid rgba(87, 98, 56, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.drawer-open .drawer { transform: translateX(0); }
+    .drawer-header { padding: 22px 22px 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .drawer-header h3 { margin: 0; font-size: 1.3rem; }
+    .drawer-header p { margin: 6px 0 0; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+    .drawer-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: rgba(87, 98, 56, 0.12);
+      color: var(--accent-dark);
+      font-size: 1.3rem;
+    }
+
+    .drawer-body { padding: 6px 22px 24px; overflow-y: auto; }
+    .login-panel { background: linear-gradient(180deg, #f7f4ed, #ece5d5); border: 1px solid rgba(87, 98, 56, 0.1); border-radius: 24px; padding: 20px; margin-bottom: 18px; }
+    .login-panel strong { display: block; font-size: 1rem; margin-bottom: 10px; }
+    .login-panel p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 0.92rem; }
+    .auth-form { display: grid; gap: 14px; }
+    .auth-actions { display: grid; gap: 10px; margin-top: 8px; }
+    .split-note { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 0.9rem; color: var(--muted); }
+    .tiny-link { color: var(--accent-dark); font-weight: 700; }
+    .drawer-footer { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(87, 98, 56, 0.1); color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+    .auth-status { margin: 0; min-height: 20px; font-size: 0.9rem; color: var(--muted); }
+    .auth-status.error { color: #9f4d40; }
+    .auth-status.success { color: var(--accent-dark); }
+    .account-panel { display: none; }
+    .account-panel.visible,
+    .auth-form.hidden { display: none; }
+    .account-panel.visible { display: block; }
+    .account-summary {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #f7f4ed, #ece5d5);
+      border: 1px solid rgba(87, 98, 56, 0.1);
+    }
+
+    .account-summary strong { font-size: 1.05rem; }
+    .account-summary span { color: var(--muted); font-size: 0.92rem; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1180px) {
+      .progress-flow { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 980px) {
+      .app-shell { padding: 18px; flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .content { padding-right: 0; }
+      body.drawer-open .content { margin-right: 0; }
+
+      .drawer {
+        top: auto;
+        right: 18px;
+        left: 18px;
+        bottom: 18px;
+        width: auto;
+        max-width: none;
+        height: min(80vh, 720px);
+        transform: translateY(calc(100% + 18px));
+      }
+
+      body.drawer-open .drawer { transform: translateY(0); }
+    }
+
+    @media (max-width: 720px) {
+      .topbar,
+      .flow-header,
+      .section-header,
+      .card-actions { flex-direction: column; align-items: stretch; }
+      .meal-grid, .progress-flow, .stat-grid { grid-template-columns: 1fr; }
+      .headline h2 { font-size: 2.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="FreshBite sections">
+      <div class="brand-mark">
+        <div class="brand-icon" aria-hidden="true">FB</div>
+        <div class="brand-copy">
+          <h1>FreshBite Prep</h1>
+          <p>Food that fits your week.</p>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <a class="nav-link active" href="#food">Food<span>Curated meal gallery</span></a>
+        <a class="nav-link" href="#plans">Meals, Billing, Plans<span>Flexible weekly subscriptions</span></a>
+        <a class="nav-link" href="#nutrients">Nutrients<span>Macros and wellness insights</span></a>
+      </nav>
+
+      <div class="sidebar-card">
+        <strong id="sidebarGreeting">Weekly rhythm</strong>
+        <p id="sidebarMessage">Select a diet type, build your weekly set, enter delivery details, and review macros before checkout.</p>
+        <button class="ghost-button" id="openDrawerNav" type="button">Login to continue</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div class="headline">
+          <div class="eyebrow">Interactive dashboard</div>
+          <h2>Plan meals faster, keep macros visible, and check out in one smooth flow.</h2>
+          <p>FreshBite Prep combines a left-side control menu, central meal-selection cards, and a nutrient-focused side panel so each choice feels clear before delivery is scheduled.</p>
+        </div>
+        <div class="top-actions">
+          <button class="outline-button" type="button">Browse sample menus</button>
+          <button class="accent-button" id="openDrawerTop" type="button">Open login drawer</button>
+        </div>
+      </header>
+
+      <div class="dashboard-grid">
+        <div class="main-stack">
+          <section class="panel hero-panel" id="plans">
+            <div class="flow-header">
+              <div>
+                <h3>Build your week</h3>
+                <p>Select Diet Type -> Choose Weekly Meals -> Enter Delivery -> View Macros</p>
+              </div>
+              <div class="diet-filters" aria-label="Diet types">
+                <button class="chip active" type="button">High Protein</button>
+                <button class="chip" type="button">Keto</button>
+                <button class="chip" type="button">Vegan</button>
+                <button class="chip" type="button">Balanced</button>
+              </div>
+            </div>
+
+            <div class="progress-flow">
+              <article class="progress-step">
+                <div class="step-number">1</div>
+                <strong>Select diet type</strong>
+                <span>Choose a nutrition path based on goals, allergies, and calorie range.</span>
+              </article>
+              <article class="progress-step">
+                <div class="step-number">2</div>
+                <strong>Choose weekly meals</strong>
+                <span>Mix chef-curated lunches and dinners with real-time portion guidance.</span>
+              </article>
+              <article class="progress-step">
+                <div class="step-number">3</div>
+                <strong>Enter delivery</strong>
+                <span>Pick your preferred date, route, and doorstep notes in one place.</span>
+              </article>
+              <article class="progress-step">
+                <div class="step-number">4</div>
+                <strong>View macros</strong>
+                <span>See protein, carbs, fats, and calories update alongside every meal.</span>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel summary-panel" id="food">
+            <div class="section-header">
+              <div>
+                <h3>Food gallery</h3>
+                <p>Central meal-selection cards keep the menu visible even when the login drawer opens.</p>
+              </div>
+              <button class="outline-button" type="button">Filter by under 550 cal</button>
+            </div>
+
+            <div class="meal-grid">
+              <article class="meal-card">
+                <div class="meal-visual">
+                  <img src="indianinspiredshrimpcurry.webp" alt="Indian-Inspired Shrimp curry">
+                </div>
+                <div class="meal-content">
+                  <div class="meal-meta">
+                    <span class="meal-tag">Chef favorite</span>
+                    <span class="meal-rating">4.9 star</span>
+                  </div>
+                  <h4>Indian-Inspired Shrimp Curry</h4>
+                  <p>Plump shrimp simmer in a velvety tikka masala sauce spiced with fragrant garam masala and ginger. Creme fraiche creates silky perfection while tomato paste adds tangy depth. It's all spooned over fluffy jasmine rice with bright peas, fresh cilantro, and lemon for a bright finish.</p>
+                  <div class="macro-row">
+                    <span><strong>25 min</strong> total</span>
+                    <span><strong>5 min</strong> prep</span>
+                    <span><strong>600 kcal</strong> calories</span>
+                  </div>
+                  <div class="card-actions">
+                    <button class="outline-button" type="button">View macros</button>
+                    <button class="accent-button" type="button">Add to week</button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="meal-card">
+                <div class="meal-visual">
+                  <img src="BroccoliAndSweetPotTempuraBowl.webp" alt="Broccoli and Sweet Potato Tempura Bowl">
+                </div>
+                <div class="meal-content">
+                  <div class="meal-meta">
+                    <span class="meal-tag">Vegetarian</span>
+                    <span class="meal-rating">4.8 star</span>
+                  </div>
+                  <h4>Sweet Potato &amp; Broccoli Tempura Bowls</h4>
+                  <p>These satisfying vegetarian bowls are full of complex flavors and textures. You'll top fragrant ginger-scallion rice with crispy shallow-fried sweet potato and broccoli tempura and crunchy pickled cucumber, then finish with a drizzle of creamy-hot bang bang sauce. It's a truly unforgettable meat-free meal.</p>
+                  <div class="macro-row">
+                    <span><strong>35 min</strong> total</span>
+                    <span><strong>10 min</strong> prep</span>
+                    <span><strong>1200 kcal</strong> calories</span>
+                  </div>
+                  <div class="card-actions">
+                    <button class="outline-button" type="button">View macros</button>
+                    <button class="accent-button" type="button">Add to week</button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="meal-card">
+                <div class="meal-visual">
+                  <img src="CrispySpicedChickpeasandPistachioRice.webp" alt="Crispy Spiced Chickpeas and Pistachio Rice">
+                </div>
+                <div class="meal-content">
+                  <div class="meal-meta">
+                    <span class="meal-tag">Plant-based</span>
+                    <span class="meal-rating">4.7 star</span>
+                  </div>
+                  <h4>Crispy Spiced Chickpeas &amp; Pistachio Rice</h4>
+                  <p>Looking for plant-based perfection? You've found it! You'll saute smoky Tunisian-spiced chickpeas until crisp, then serve over a bed of jasmine rice studded with crunchy pistachios and chewy apricots. Top with tangy cucumber pickles for brightness, and finish with a creamy dollop of earthy, spicy harissa aioli to tie it all together.</p>
+                  <div class="macro-row">
+                    <span><strong>20 min</strong> total</span>
+                    <span><strong>5 min</strong> prep</span>
+                    <span><strong>820 kcal</strong> calories</span>
+                  </div>
+                  <div class="card-actions">
+                    <button class="outline-button" type="button">View macros</button>
+                    <button class="accent-button" type="button">Add to week</button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="meal-card">
+                <div class="meal-visual">
+                  <img src="walnutcrustedsalmon.webp" alt="Walnut-Crusted Salmon">
+                </div>
+                <div class="meal-content">
+                  <div class="meal-meta">
+                    <span class="meal-tag">Seafood</span>
+                    <span class="meal-rating">5.0 star</span>
+                  </div>
+                  <h4>Walnut-Crusted Salmon</h4>
+                  <p>What's better than tender, flaky fish with a crunchy topping? How about salmon fillets coated with a tangy, lemon cream sauce, then crusted in a mixture of toasted walnuts, panko, and fresh herbs?! The topping toasts up nice and crisp in the oven as the fish cooks to juicy perfection. Keeping it light, we're also serving up garlicky roasted zucchini over a fluffy sea of scallion rice, all drizzled with that perky cream sauce. Weeknight luxury is just 30 minutes away!</p>
+                  <div class="macro-row">
+                    <span><strong>30 min</strong> total</span>
+                    <span><strong>10 min</strong> prep</span>
+                    <span><strong>920 kcal</strong> calories</span>
+                  </div>
+                  <div class="card-actions">
+                    <button class="outline-button" type="button">View macros</button>
+                    <button class="accent-button" type="button">Add to week</button>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <p class="source-credit">
+              <strong>Food credit:</strong> Meal names, descriptions, and food images shown in this gallery are sourced from HelloFresh and are used here as sample menu content for the FreshBite Prep concept.
+            </p>
+          </section>
+        </div>
+
+        <aside class="aside-stack">
+          <section class="panel macros-panel" id="nutrients">
+            <div class="section-header">
+              <div>
+                <h3>Nutrients dashboard</h3>
+                <p>Quick-glance macro targets update as meals are selected.</p>
+              </div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-card"><span>Meals selected</span><strong>6 / 8</strong></div>
+              <div class="stat-card"><span>Weekly calories</span><strong>3,020</strong></div>
+              <div class="stat-card"><span>Protein target</span><strong>87%</strong></div>
+              <div class="stat-card"><span>Delivery day</span><strong>Tuesday</strong></div>
+            </div>
+
+            <div class="macro-list">
+              <div class="macro-item">
+                <header><span>Protein</span><strong>174g / 200g</strong></header>
+                <div class="macro-bar"><div class="macro-fill" style="width: 87%"></div></div>
+              </div>
+              <div class="macro-item">
+                <header><span>Carbs</span><strong>218g / 260g</strong></header>
+                <div class="macro-bar"><div class="macro-fill" style="width: 84%"></div></div>
+              </div>
+              <div class="macro-item">
+                <header><span>Fats</span><strong>76g / 90g</strong></header>
+                <div class="macro-bar"><div class="macro-fill" style="width: 84%"></div></div>
+              </div>
+              <div class="macro-item">
+                <header><span>Fiber</span><strong>31g / 35g</strong></header>
+                <div class="macro-bar"><div class="macro-fill" style="width: 88%"></div></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel delivery-panel">
+            <div class="section-header">
+              <div>
+                <h3>Enter delivery</h3>
+                <p>Finish the third step without leaving the dashboard.</p>
+              </div>
+            </div>
+
+            <form class="delivery-form">
+              <div class="field-row">
+                <label for="delivery-name">Delivery name</label>
+                <input id="delivery-name" type="text" placeholder="Jordan Lee">
+              </div>
+              <div class="field-row">
+                <label for="delivery-date">Preferred date</label>
+                <input id="delivery-date" type="date" value="2026-04-14">
+              </div>
+              <div class="field-row">
+                <label for="delivery-slot">Time slot</label>
+                <select id="delivery-slot">
+                  <option>7:00 PM - 9:00 PM</option>
+                  <option>9:00 AM - 12:00 PM</option>
+                  <option>1:00 PM - 4:00 PM</option>
+                </select>
+              </div>
+              <div class="field-row">
+                <label for="delivery-notes">Notes</label>
+                <input id="delivery-notes" type="text" placeholder="Leave with concierge">
+              </div>
+              <button class="accent-button" type="button">Save delivery</button>
+              <p class="delivery-note">Billing and plan updates stay grouped with food and nutrient sections, matching the requested structure.</p>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <aside class="drawer" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h3 id="drawerTitle">Login side-drawer</h3>
+        <p>The account panel slides out from the right so the food gallery stays visible behind it.</p>
+      </div>
+      <button class="drawer-close" id="closeDrawer" type="button" aria-label="Close login panel">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="login-panel">
+        <strong>FreshBite member access</strong>
+        <p>Check saved plans, billing history, nutrition targets, and upcoming deliveries from one account.</p>
+      </div>
+
+      <form class="auth-form" id="drawerAuthForm">
+        <div class="field-row">
+          <label for="email">Email address</label>
+          <input id="email" type="email" placeholder="you@example.com">
+        </div>
+        <div class="field-row">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="Enter your password">
+        </div>
+        <div class="split-note">
+          <span>Keep me signed in</span>
+          <a class="tiny-link" href="login.html">Open full login page</a>
+        </div>
+        <div class="auth-actions">
+          <button class="accent-button" type="submit">Sign in</button>
+          <button class="outline-button" id="drawerCreateAccount" type="button">Create account</button>
+        </div>
+      </form>
+      <p class="auth-status" id="drawerAuthStatus" aria-live="polite"></p>
+
+      <div class="account-panel" id="drawerAccountPanel">
+        <div class="account-summary">
+          <strong id="drawerAccountName">FreshBite member</strong>
+          <span id="drawerAccountEmail">you@example.com</span>
+          <span>You're signed in and can keep building your meal plan.</span>
+        </div>
+        <div class="auth-actions">
+          <button class="accent-button" id="drawerContinue" type="button">Continue planning</button>
+          <button class="outline-button" id="drawerLogout" type="button">Log out</button>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        Use the main dashboard to browse meals first, then sign in only when you are ready to save your plan. This keeps the gallery and nutrient cards accessible throughout the flow.
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const AUTH_STORAGE_KEY = "freshbiteAuth";
+    const body = document.body;
+    const drawer = document.querySelector(".drawer");
+    const openButtons = document.querySelectorAll("#openDrawerTop, #openDrawerNav");
+    const closeButton = document.getElementById("closeDrawer");
+    const drawerAuthForm = document.getElementById("drawerAuthForm");
+    const drawerCreateAccount = document.getElementById("drawerCreateAccount");
+    const drawerAuthStatus = document.getElementById("drawerAuthStatus");
+    const drawerAccountPanel = document.getElementById("drawerAccountPanel");
+    const drawerAccountName = document.getElementById("drawerAccountName");
+    const drawerAccountEmail = document.getElementById("drawerAccountEmail");
+    const drawerContinue = document.getElementById("drawerContinue");
+    const drawerLogout = document.getElementById("drawerLogout");
+    const sidebarGreeting = document.getElementById("sidebarGreeting");
+    const sidebarMessage = document.getElementById("sidebarMessage");
+    const drawerEmailInput = document.getElementById("email");
+    const drawerPasswordInput = document.getElementById("password");
+
+    function setDrawerState(open) {
+      body.classList.toggle("drawer-open", open);
+      drawer.setAttribute("aria-hidden", String(!open));
+    }
+
+    function readAuth() {
+      try {
+        return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || "null");
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function saveAuth(email) {
+      const name = email.split("@")[0]
+        .replace(/[._-]+/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+      const auth = { email, name, loggedInAt: new Date().toISOString() };
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(auth));
+      return auth;
+    }
+
+    function clearAuth() {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    }
+
+    function setStatus(message, type = "") {
+      drawerAuthStatus.textContent = message;
+      drawerAuthStatus.className = "auth-status";
+      if (type) {
+        drawerAuthStatus.classList.add(type);
+      }
+    }
+
+    function updateAuthUI() {
+      const auth = readAuth();
+      const isLoggedIn = Boolean(auth?.email);
+
+      drawerAuthForm.classList.toggle("hidden", isLoggedIn);
+      drawerAccountPanel.classList.toggle("visible", isLoggedIn);
+
+      if (isLoggedIn) {
+        drawerAccountName.textContent = auth.name;
+        drawerAccountEmail.textContent = auth.email;
+        sidebarGreeting.textContent = `Welcome, ${auth.name}`;
+        sidebarMessage.textContent = "Your account is active. Open the drawer to review your status or log out anytime.";
+        document.getElementById("openDrawerNav").textContent = "Account";
+        document.getElementById("openDrawerTop").textContent = "Open account";
+      } else {
+        sidebarGreeting.textContent = "Weekly rhythm";
+        sidebarMessage.textContent = "Select a diet type, build your weekly set, enter delivery details, and review macros before checkout.";
+        document.getElementById("openDrawerNav").textContent = "Login to continue";
+        document.getElementById("openDrawerTop").textContent = "Open login drawer";
+      }
+    }
+
+    openButtons.forEach((button) => {
+      button.addEventListener("click", () => setDrawerState(true));
+    });
+
+    closeButton.addEventListener("click", () => setDrawerState(false));
+    drawerContinue.addEventListener("click", () => setDrawerState(false));
+
+    drawerAuthForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const email = drawerEmailInput.value.trim().toLowerCase();
+      const password = drawerPasswordInput.value.trim();
+
+      if (!email || !password) {
+        setStatus("Enter both email and password to sign in.", "error");
+        return;
+      }
+
+      const auth = saveAuth(email);
+      setStatus(`Signed in as ${auth.email}.`, "success");
+      drawerPasswordInput.value = "";
+      updateAuthUI();
+    });
+
+    drawerCreateAccount.addEventListener("click", () => {
+      const email = drawerEmailInput.value.trim().toLowerCase();
+      const password = drawerPasswordInput.value.trim();
+
+      if (!email || !password) {
+        setStatus("Add an email and password first, then create the account.", "error");
+        return;
+      }
+
+      const auth = saveAuth(email);
+      setStatus(`Account created for ${auth.email}.`, "success");
+      drawerPasswordInput.value = "";
+      updateAuthUI();
+    });
+
+    drawerLogout.addEventListener("click", () => {
+      clearAuth();
+      drawerAuthForm.reset();
+      setStatus("You have been logged out.", "success");
+      updateAuthUI();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        setDrawerState(false);
+      }
+    });
+
+    window.addEventListener("storage", updateAuthUI);
+    updateAuthUI();
+  </script>
+</body>
+</html>
