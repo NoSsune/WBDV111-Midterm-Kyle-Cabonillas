@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LibryConnect Login</title>
+  <style>
+    :root {
+      --ink: #1c2333;
+      --muted: #657089;
+      --line: rgba(40, 54, 92, 0.12);
+      --accent: #2457d6;
+      --surface: rgba(255, 255, 255, 0.92);
+      --shadow: 0 28px 60px rgba(27, 39, 77, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(36, 87, 214, 0.12), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(27, 168, 137, 0.1), transparent 24%),
+        linear-gradient(135deg, #f5f8ff 0%, #eef4ff 45%, #f8fbff 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .shell {
+      width: min(1020px, 100%);
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      border-radius: 34px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .showcase {
+      padding: 42px;
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.2), transparent 24%),
+        linear-gradient(145deg, #183c95, #2457d6 48%, #4a8bff 100%);
+      color: #fff;
+      display: grid;
+      gap: 28px;
+      align-content: space-between;
+    }
+
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .showcase h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      line-height: 1.04;
+      font-family: Georgia, "Times New Roman", serif;
+      max-width: 480px;
+    }
+
+    .showcase p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.84);
+      line-height: 1.65;
+      max-width: 470px;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .feature {
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .feature strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .feature span {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .card {
+      padding: 42px 34px;
+      display: grid;
+      gap: 18px;
+      align-content: center;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      padding: 13px 14px;
+      margin-top: 8px;
+      font: inherit;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .primary,
+    .secondary {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      text-align: center;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #4a8bff);
+      color: #fff;
+    }
+
+    .secondary {
+      background: rgba(36, 87, 214, 0.08);
+      color: var(--ink);
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .showcase,
+      .card {
+        padding: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="showcase">
+      <div>
+        <div class="brand">LibryConnect</div>
+        <h1>Member access for faster search, smarter holds, and cleaner due-date tracking.</h1>
+      </div>
+
+      <p>Sign in to manage loans, monitor hold queues, renew titles, and keep your reading list synced across library services.</p>
+
+      <div class="feature-list">
+        <div class="feature">
+          <strong>Search Book</strong>
+          <span>Jump back into the catalog with saved searches and favorite topics.</span>
+        </div>
+        <div class="feature">
+          <strong>Check Status</strong>
+          <span>View item availability, queue position, and pickup windows at a glance.</span>
+        </div>
+        <div class="feature">
+          <strong>Track Due Date</strong>
+          <span>Manage renewals and upcoming return deadlines from one account area.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Library Member Login</div>
+      <h2>Welcome back</h2>
+      <p>Use your library card email to continue borrowing and managing holds.</p>
+
+      <form>
+        <label for="email">Email or library ID
+          <input id="email" type="text" placeholder="reader@example.com">
+        </label>
+        <label for="password">Password
+          <input id="password" type="password" placeholder="Enter your password">
+        </label>
+        <div class="row">
+          <span>Remember this device</span>
+          <span>Forgot password?</span>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit">Sign in</button>
+          <a class="secondary" href="index.html">Back to catalog</a>
+        </div>
+      </form>
+    </section>
+  </div>
+</body>
+</html>

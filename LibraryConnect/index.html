@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LibryConnect</title>
+  <style>
+    :root {
+      --ink: #1c2333;
+      --muted: #657089;
+      --line: rgba(40, 54, 92, 0.12);
+      --accent: #2457d6;
+      --accent-dark: #173d98;
+      --accent-soft: #e7efff;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-strong: #ffffff;
+      --shadow: 0 28px 60px rgba(27, 39, 77, 0.14);
+      --hero: linear-gradient(135deg, #f3f6ff 0%, #edf4ff 44%, #f8fbff 100%);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(36, 87, 214, 0.12), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(27, 168, 137, 0.1), transparent 24%),
+        linear-gradient(135deg, #f5f8ff 0%, #eef4ff 45%, #f8fbff 100%);
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+
+    .page {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #2457d6, #3c87ff);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 14px 26px rgba(36, 87, 214, 0.28);
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .brand-copy p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-chip,
+    .primary-button,
+    .secondary-button,
+    .search-button,
+    .mini-button {
+      border: 0;
+      cursor: pointer;
+      transition: transform 180ms ease, filter 180ms ease;
+    }
+
+    .nav-chip:hover,
+    .primary-button:hover,
+    .secondary-button:hover,
+    .search-button:hover,
+    .mini-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.02);
+    }
+
+    .nav-chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(36, 87, 214, 0.08);
+      color: var(--accent-dark);
+    }
+
+    .primary-button {
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #4a8bff);
+      color: #fff;
+      box-shadow: 0 14px 26px rgba(36, 87, 214, 0.24);
+    }
+
+    .secondary-button,
+    .mini-button {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .hero {
+      background: var(--hero);
+      border: 1px solid var(--line);
+      border-radius: 34px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -50px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(36, 87, 214, 0.12), transparent 62%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(36, 87, 214, 0.09);
+      color: var(--accent-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(2.2rem, 4vw, 4rem);
+      line-height: 1.04;
+      font-family: Georgia, "Times New Roman", serif;
+      max-width: 860px;
+    }
+
+    .hero p {
+      margin: 14px 0 0;
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.65;
+      font-size: 1rem;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .flow-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(36, 87, 214, 0.1);
+      min-height: 132px;
+    }
+
+    .flow-card strong {
+      display: block;
+      margin: 14px 0 8px;
+      font-size: 1rem;
+    }
+
+    .flow-card span {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.93rem;
+    }
+
+    .step {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .search-zone {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      backdrop-filter: blur(12px);
+    }
+
+    .search-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .search-head h3,
+    .panel h3 {
+      margin: 0;
+      font-size: 1.22rem;
+    }
+
+    .search-head p,
+    .panel p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .search-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 18px 22px;
+      border-radius: 22px;
+      border: 1px solid rgba(36, 87, 214, 0.12);
+      background: #fff;
+      font-size: 1.02rem;
+      box-shadow: inset 0 1px 8px rgba(36, 87, 214, 0.04);
+    }
+
+    .search-button {
+      padding: 18px 22px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--accent), #4a8bff);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.75fr);
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .results {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .result-card {
+      display: grid;
+      grid-template-columns: 110px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px;
+      border-radius: 24px;
+      background: var(--surface-strong);
+      border: 1px solid rgba(40, 54, 92, 0.08);
+    }
+
+    .book-cover {
+      width: 110px;
+      aspect-ratio: 0.76;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 26px rgba(28, 35, 51, 0.12);
+      position: relative;
+    }
+
+    .book-cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.26), transparent 40%);
+    }
+
+    .cover-blue { background: linear-gradient(135deg, #193974, #5888ff); }
+    .cover-red { background: linear-gradient(135deg, #71253a, #e2647a); }
+    .cover-green { background: linear-gradient(135deg, #19584b, #3ec29f); }
+    .cover-gold { background: linear-gradient(135deg, #7a5417, #efbb5e); }
+
+    .result-main h4 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+
+    .meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .meta span,
+    .status-pill {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .meta span {
+      background: rgba(36, 87, 214, 0.08);
+      color: var(--accent-dark);
+    }
+
+    .status-pill.available {
+      background: rgba(27, 168, 137, 0.12);
+      color: #0f7961;
+    }
+
+    .status-pill.loaned {
+      background: rgba(227, 131, 48, 0.14);
+      color: #9a5510;
+    }
+
+    .result-main p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.94rem;
+    }
+
+    .result-actions {
+      display: grid;
+      gap: 10px;
+      min-width: 156px;
+    }
+
+    .utility-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .utility-card {
+      padding: 16px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff, #f4f7ff);
+      border: 1px solid rgba(40, 54, 92, 0.08);
+    }
+
+    .utility-card strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .utility-card span {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.93rem;
+    }
+
+    .status-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff, #f4f7ff);
+      border: 1px solid rgba(40, 54, 92, 0.08);
+    }
+
+    .status-row strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.98rem;
+    }
+
+    .status-row span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1100px) {
+      .flow,
+      .panel-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .page {
+        width: min(100% - 24px, 1240px);
+      }
+
+      .topbar,
+      .search-head,
+      .search-bar,
+      .result-card {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+      }
+
+      .topbar,
+      .search-head {
+        align-items: flex-start;
+      }
+
+      .result-card {
+        display: grid;
+      }
+
+      .result-actions {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero,
+      .search-zone,
+      .panel {
+        padding: 18px;
+      }
+
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h2 {
+        font-size: 2.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">LC</div>
+        <div class="brand-copy">
+          <h1>LibryConnect</h1>
+          <p>Search faster. Borrow smarter. Track every due date.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="nav-chip" href="#search">Search</a>
+        <a class="nav-chip" href="#status">Check Status</a>
+        <a class="nav-chip" href="#holds">Place Hold/Loan</a>
+        <a class="nav-chip" href="#due-dates">Track Due Date</a>
+        <a class="primary-button" href="login.html">Member login</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Search-Centric Library Dashboard</div>
+      <h2>Search Book -> Check Status -> Place Hold/Loan -> Track Due Date</h2>
+      <p>LibraryConnect is designed around one large central search bar, with results appearing below so readers can move from discovery to availability, holds, and return tracking without losing context.</p>
+
+      <div class="flow">
+        <article class="flow-card">
+          <div class="step">1</div>
+          <strong>Search Book</strong>
+          <span>Look up books, authors, series, subjects, and formats from one starting point.</span>
+        </article>
+        <article class="flow-card">
+          <div class="step">2</div>
+          <strong>Check Status</strong>
+          <span>See whether each title is available now, currently loaned, or nearly returned.</span>
+        </article>
+        <article class="flow-card">
+          <div class="step">3</div>
+          <strong>Place Hold/Loan</strong>
+          <span>Reserve a title or start a digital loan from the same result card.</span>
+        </article>
+        <article class="flow-card">
+          <div class="step">4</div>
+          <strong>Track Due Date</strong>
+          <span>Review active loans and upcoming deadlines with quick-glance reminders.</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="search-zone" id="search">
+      <div class="search-head">
+        <div>
+          <h3>Large central search</h3>
+          <p>Start broad, then narrow down by category, availability, and reading format. Results appear directly underneath for a clean search-first experience.</p>
+        </div>
+        <button class="secondary-button" type="button">Advanced filters</button>
+      </div>
+
+      <div class="search-bar">
+        <input class="search-input" type="text" value="popular science fiction" aria-label="Search books" placeholder="Search by title, author, topic, or ISBN">
+        <button class="search-button" type="button">Search catalog</button>
+      </div>
+
+      <div class="filter-row">
+        <button class="nav-chip" type="button">All formats</button>
+        <button class="nav-chip" type="button">Available now</button>
+        <button class="nav-chip" type="button">eBooks</button>
+        <button class="nav-chip" type="button">Audiobooks</button>
+        <button class="nav-chip" type="button">New arrivals</button>
+      </div>
+    </section>
+
+    <div class="panel-grid">
+      <section class="panel">
+        <div class="search-head">
+          <div>
+            <h3>Results appearing below</h3>
+            <p>Readers can evaluate status, place holds, or borrow from the same search context.</p>
+          </div>
+          <button class="secondary-button" type="button">Sort by relevance</button>
+        </div>
+
+        <div class="results">
+          <article class="result-card">
+            <div class="book-cover cover-blue" aria-hidden="true"></div>
+            <div class="result-main">
+              <h4>The Left Hand of Darkness</h4>
+              <div class="meta">
+                <span>Ursula K. Le Guin</span>
+                <span>Science Fiction</span>
+                <span>Print + eBook</span>
+              </div>
+              <p>A landmark speculative novel exploring diplomacy, identity, and survival on a distant frozen world.</p>
+            </div>
+            <div class="result-actions">
+              <span class="status-pill available">Available now</span>
+              <button class="primary-button" type="button">Borrow</button>
+              <button class="secondary-button" type="button">Place hold</button>
+            </div>
+          </article>
+
+          <article class="result-card">
+            <div class="book-cover cover-red" aria-hidden="true"></div>
+            <div class="result-main">
+              <h4>Project Hail Mary</h4>
+              <div class="meta">
+                <span>Andy Weir</span>
+                <span>Popular Science Fiction</span>
+                <span>Print + Audio</span>
+              </div>
+              <p>An inventive rescue mission story balancing hard science, humor, and a race to save Earth.</p>
+            </div>
+            <div class="result-actions">
+              <span class="status-pill loaned">Due back Apr 14</span>
+              <button class="secondary-button" type="button">Join waitlist</button>
+              <button class="mini-button" type="button">Check status</button>
+            </div>
+          </article>
+
+          <article class="result-card">
+            <div class="book-cover cover-green" aria-hidden="true"></div>
+            <div class="result-main">
+              <h4>How to Invent Everything</h4>
+              <div class="meta">
+                <span>Ryan North</span>
+                <span>Science + Humor</span>
+                <span>eBook</span>
+              </div>
+              <p>A witty survival guide for rebuilding civilization, packed with real science and accessible explanations.</p>
+            </div>
+            <div class="result-actions">
+              <span class="status-pill available">Instant loan</span>
+              <button class="primary-button" type="button">Read now</button>
+              <button class="secondary-button" type="button">Save list</button>
+            </div>
+          </article>
+
+          <article class="result-card">
+            <div class="book-cover cover-gold" aria-hidden="true"></div>
+            <div class="result-main">
+              <h4>Children of Time</h4>
+              <div class="meta">
+                <span>Adrian Tchaikovsky</span>
+                <span>Epic Sci-Fi</span>
+                <span>Print</span>
+              </div>
+              <p>A sweeping future-history novel about evolution, intelligence, and the strange inheritance of humanity.</p>
+            </div>
+            <div class="result-actions">
+              <span class="status-pill available">3 copies free</span>
+              <button class="primary-button" type="button">Borrow</button>
+              <button class="secondary-button" type="button">Details</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <aside>
+        <section class="panel" id="status">
+          <h3>Check status</h3>
+          <p>Quick library account snapshots help members understand what is available and what needs attention.</p>
+          <div class="utility-list">
+            <article class="utility-card">
+              <strong>Ready for pickup</strong>
+              <span>2 holds are available at Central Branch until April 15.</span>
+            </article>
+            <article class="utility-card" id="holds">
+              <strong>Hold queue</strong>
+              <span>Project Hail Mary is currently position 4 in line with an estimated wait of 6 days.</span>
+            </article>
+            <article class="utility-card">
+              <strong>Digital loan window</strong>
+              <span>Instant-read titles can be borrowed for 14 days without a branch visit.</span>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" id="due-dates" style="margin-top: 22px;">
+          <h3>Track due date</h3>
+          <p>Upcoming returns stay visible so readers can renew or return on time.</p>
+          <div class="status-list">
+            <div class="status-row">
+              <div>
+                <strong>The Martian</strong>
+                <span>Renewable online</span>
+              </div>
+              <span class="status-pill loaned">Due Apr 13</span>
+            </div>
+            <div class="status-row">
+              <div>
+                <strong>Hidden Figures</strong>
+                <span>1 renewal left</span>
+              </div>
+              <span class="status-pill available">Due Apr 18</span>
+            </div>
+            <div class="status-row">
+              <div>
+                <strong>Digital Audio Hold</strong>
+                <span>Auto-checkout enabled</span>
+              </div>
+              <span class="status-pill available">Starts Apr 16</span>
+            </div>
+          </div>
+          <p class="footer-note">This layout keeps the search experience dominant, with supporting status and due-date tools nearby rather than competing with the main catalog view.</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+</body>
+</html>
