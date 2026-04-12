@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockMaster</title>
+  <style>
+    :root {
+      --bg: #ece8e1;
+      --panel: #f6f3ee;
+      --panel-strong: #ffffff;
+      --ink: #1f2328;
+      --muted: #6e747b;
+      --line: rgba(31, 35, 40, 0.12);
+      --sidebar: #20262d;
+      --sidebar-soft: #2b333b;
+      --accent: #ef6b2e;
+      --accent-dark: #c94e16;
+      --signal: #1c9b74;
+      --warn: #d8a023;
+      --shadow: 0 20px 40px rgba(31, 35, 40, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --sidebar-width: 306px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.42), transparent 18%),
+        linear-gradient(135deg, #f0ede7 0%, #ece8e1 48%, #e4dfd6 100%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      flex: 0 0 var(--sidebar-width);
+      background: linear-gradient(180deg, var(--sidebar) 0%, #1a1f25 100%);
+      color: #f5f3ef;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      box-shadow: 8px 0 28px rgba(13, 16, 20, 0.16);
+    }
+
+    .brand {
+      padding: 12px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .barcode-logo {
+      height: 54px;
+      border-radius: 16px;
+      background:
+        linear-gradient(90deg,
+          #f5f3ef 0 4%,
+          transparent 4% 8%,
+          #f5f3ef 8% 10%,
+          transparent 10% 13%,
+          #f5f3ef 13% 19%,
+          transparent 19% 22%,
+          #f5f3ef 22% 24%,
+          transparent 24% 28%,
+          #f5f3ef 28% 34%,
+          transparent 34% 37%,
+          #f5f3ef 37% 39%,
+          transparent 39% 43%,
+          #f5f3ef 43% 50%,
+          transparent 50% 54%,
+          #f5f3ef 54% 58%,
+          transparent 58% 62%,
+          #f5f3ef 62% 67%,
+          transparent 67% 70%,
+          #f5f3ef 70% 76%,
+          transparent 76% 81%,
+          #f5f3ef 81% 84%,
+          transparent 84% 88%,
+          #f5f3ef 88% 94%,
+          transparent 94% 100%);
+      margin-bottom: 14px;
+      opacity: 0.95;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.55rem;
+    }
+
+    .brand p {
+      margin: 6px 0 0;
+      color: rgba(245, 243, 239, 0.72);
+      line-height: 1.5;
+      font-size: 0.94rem;
+    }
+
+    .nav {
+      display: grid;
+      gap: 12px;
+    }
+
+    .nav-link {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      transform: translateX(4px);
+      background: rgba(239, 107, 46, 0.16);
+    }
+
+    .nav-link strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .nav-link span {
+      color: rgba(245, 243, 239, 0.68);
+      font-size: 0.86rem;
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-note strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-note p {
+      margin: 0 0 14px;
+      color: rgba(245, 243, 239, 0.72);
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+
+    .session-pill {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(245, 243, 239, 0.84);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .session-pill.visible {
+      display: block;
+    }
+
+    .primary-button,
+    .secondary-button,
+    .action-button {
+      border: 0;
+      cursor: pointer;
+      transition: transform 180ms ease, filter 180ms ease;
+    }
+
+    .primary-button:hover,
+    .secondary-button:hover,
+    .action-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.02);
+    }
+
+    .primary-button {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #ff8a4b);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 14px 24px rgba(239, 107, 46, 0.22);
+    }
+
+    .secondary-button,
+    .action-button {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: var(--panel-strong);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px;
+      min-width: 0;
+    }
+
+    .hero {
+      background: linear-gradient(160deg, #faf8f4, #f1ece3);
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -60px;
+      top: -50px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(239, 107, 46, 0.12), transparent 62%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(239, 107, 46, 0.12);
+      color: var(--accent-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.7rem);
+      line-height: 1.05;
+      font-family: Georgia, "Times New Roman", serif;
+      max-width: 860px;
+    }
+
+    .hero p {
+      margin: 14px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 760px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .flow-card {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid rgba(31, 35, 40, 0.08);
+      min-height: 134px;
+    }
+
+    .step {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(239, 107, 46, 0.12);
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .flow-card strong {
+      display: block;
+      margin: 14px 0 8px;
+      font-size: 1rem;
+    }
+
+    .flow-card span {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.74fr);
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-size: 1.18rem;
+    }
+
+    .panel p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.93rem;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .field input,
+    .field select {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel-strong);
+      color: var(--ink);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 20px;
+      border: 1px solid rgba(31, 35, 40, 0.08);
+      background: var(--panel-strong);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(31, 35, 40, 0.08);
+      font-size: 0.93rem;
+    }
+
+    th {
+      background: #f0ebe3;
+      color: #4d5258;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.76rem;
+    }
+
+    tbody tr:hover {
+      background: rgba(239, 107, 46, 0.05);
+    }
+
+    .status {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .status.good {
+      background: rgba(28, 155, 116, 0.12);
+      color: var(--signal);
+    }
+
+    .status.low {
+      background: rgba(216, 160, 35, 0.14);
+      color: #9d7412;
+    }
+
+    .status.alert {
+      background: rgba(239, 107, 46, 0.14);
+      color: var(--accent-dark);
+    }
+
+    .stack {
+      display: grid;
+      gap: 22px;
+      align-content: start;
+    }
+
+    .mini-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .mini-card {
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fffdf9, #f1ece4);
+      border: 1px solid rgba(31, 35, 40, 0.08);
+    }
+
+    .mini-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+    }
+
+    .mini-card strong {
+      font-size: 1.5rem;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--panel-strong);
+      border: 1px solid rgba(31, 35, 40, 0.08);
+    }
+
+    .list-row strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.96rem;
+    }
+
+    .list-row span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 1180px) {
+      .flow,
+      .grid,
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex-basis: auto;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .content {
+        padding: 16px;
+      }
+
+      .panel-head,
+      .list-row,
+      .action-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="barcode-logo" aria-hidden="true"></div>
+        <h1>StockMaster</h1>
+        <p>Retail stock, suppliers, orders, and reports organized through a utility-first inventory workspace.</p>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-link active" href="#stock">
+          <strong>Stock</strong>
+          <span>Item counts, limits, and alerts</span>
+        </a>
+        <a class="nav-link" href="#suppliers">
+          <strong>Suppliers</strong>
+          <span>Vendor contacts and lead times</span>
+        </a>
+        <a class="nav-link" href="#orders">
+          <strong>Orders</strong>
+          <span>Incoming replenishment activity</span>
+        </a>
+        <a class="nav-link" href="#reports">
+          <strong>Reports</strong>
+          <span>Inventory summaries and exports</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-note">
+        <strong>Retail action lane</strong>
+        <p>Scan or input items, set stock limits, alert suppliers, then generate reports from one thick utility sidebar and a table-heavy main workspace.</p>
+        <div id="sessionPill" class="session-pill" aria-live="polite"></div>
+        <a id="staffAccessLink" class="primary-button" href="login.html">Open staff login</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="hero">
+        <div class="eyebrow">Industrial Retail Inventory</div>
+        <h2>Scan/Input Item -> Set Stock Limit -> Alert Supplier -> Generate Report</h2>
+        <p>StockMaster uses a flat industrial design with bold action buttons, a barcode-style logo, a thick navigation sidebar, and data-heavy center tables that keep the operational core immediately visible.</p>
+
+        <div class="flow">
+          <article class="flow-card">
+            <div class="step">1</div>
+            <strong>Scan or input item</strong>
+            <span>Add products by SKU, barcode, category, or shelf location directly into inventory tracking.</span>
+          </article>
+          <article class="flow-card">
+            <div class="step">2</div>
+            <strong>Set stock limit</strong>
+            <span>Assign reorder thresholds and safety stock targets for each high-turnover product.</span>
+          </article>
+          <article class="flow-card">
+            <div class="step">3</div>
+            <strong>Alert supplier</strong>
+            <span>Flag vendors when item counts approach limits or back orders begin to build.</span>
+          </article>
+          <article class="flow-card">
+            <div class="step">4</div>
+            <strong>Generate report</strong>
+            <span>Export inventory snapshots, supplier summaries, and low-stock movement reports.</span>
+          </article>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="panel" id="stock">
+          <div class="panel-head">
+            <div>
+              <h3>Center stock tables</h3>
+              <p>Data-heavy tables stay central so floor teams can review counts, limits, and supplier triggers without leaving the main screen.</p>
+            </div>
+            <div class="action-row">
+              <button class="primary-button" type="button">Scan item</button>
+              <button class="action-button" type="button">Generate report</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="field">
+              <label for="sku">SKU / Barcode</label>
+              <input id="sku" type="text" placeholder="SM-48291">
+            </div>
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category">
+                <option>All categories</option>
+                <option>Beverages</option>
+                <option>Household</option>
+                <option>Snacks</option>
+                <option>Health</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="supplier">Supplier</label>
+              <select id="supplier">
+                <option>All suppliers</option>
+                <option>Northline Foods</option>
+                <option>Urban Shelf Co.</option>
+                <option>Peak Wholesale</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="limit">Set stock limit</label>
+              <input id="limit" type="number" placeholder="30">
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>SKU</th>
+                  <th>In Stock</th>
+                  <th>Stock Limit</th>
+                  <th>Supplier</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Cold Brew Can 330ml</td>
+                  <td>SM-48291</td>
+                  <td>118</td>
+                  <td>40</td>
+                  <td>Northline Foods</td>
+                  <td><span class="status good">Healthy</span></td>
+                  <td><button class="secondary-button" type="button">Edit</button></td>
+                </tr>
+                <tr>
+                  <td>Granola Bars Pack</td>
+                  <td>SM-19204</td>
+                  <td>27</td>
+                  <td>30</td>
+                  <td>Peak Wholesale</td>
+                  <td><span class="status low">Low stock</span></td>
+                  <td><button class="primary-button" type="button">Alert supplier</button></td>
+                </tr>
+                <tr>
+                  <td>Dish Soap 500ml</td>
+                  <td>SM-55013</td>
+                  <td>11</td>
+                  <td>20</td>
+                  <td>Urban Shelf Co.</td>
+                  <td><span class="status alert">Critical</span></td>
+                  <td><button class="primary-button" type="button">Reorder now</button></td>
+                </tr>
+                <tr>
+                  <td>Protein Shake Vanilla</td>
+                  <td>SM-88142</td>
+                  <td>63</td>
+                  <td>35</td>
+                  <td>Northline Foods</td>
+                  <td><span class="status good">Healthy</span></td>
+                  <td><button class="secondary-button" type="button">View trend</button></td>
+                </tr>
+                <tr>
+                  <td>Notebook A5 Grid</td>
+                  <td>SM-31007</td>
+                  <td>18</td>
+                  <td>25</td>
+                  <td>Peak Wholesale</td>
+                  <td><span class="status low">Low stock</span></td>
+                  <td><button class="primary-button" type="button">Send alert</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="stack">
+          <section class="panel">
+            <h3>Retail overview</h3>
+            <p>Fast-read utility widgets for the warehouse or store back office.</p>
+            <div class="mini-grid">
+              <div class="mini-card">
+                <span>Items scanned today</span>
+                <strong>426</strong>
+              </div>
+              <div class="mini-card">
+                <span>Low stock alerts</span>
+                <strong>12</strong>
+              </div>
+              <div class="mini-card">
+                <span>Open supplier tickets</span>
+                <strong>5</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="suppliers">
+            <h3>Suppliers and orders</h3>
+            <p>Vendors and replenishment queues stay adjacent to the inventory table for faster action.</p>
+            <div class="list">
+              <div class="list-row">
+                <div>
+                  <strong>Northline Foods</strong>
+                  <span>Lead time: 2 days</span>
+                </div>
+                <button class="action-button" type="button">Contact</button>
+              </div>
+              <div class="list-row">
+                <div>
+                  <strong>Peak Wholesale</strong>
+                  <span>Lead time: 4 days</span>
+                </div>
+                <button class="action-button" type="button">Escalate</button>
+              </div>
+              <div class="list-row" id="orders">
+                <div>
+                  <strong>Urban Shelf Co.</strong>
+                  <span>Order #4081 arriving tomorrow</span>
+                </div>
+                <button class="primary-button" type="button">Track order</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" id="reports">
+            <h3>Reports</h3>
+            <p>Industrial flat design with bold actions keeps report generation front and center.</p>
+            <div class="action-row">
+              <button class="primary-button" type="button">Export stock report</button>
+              <button class="action-button" type="button">Supplier report</button>
+              <button class="action-button" type="button">Movement summary</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const sessionPill = document.getElementById("sessionPill");
+    const staffAccessLink = document.getElementById("staffAccessLink");
+    const savedSession = localStorage.getItem("stockMasterSession");
+
+    if (savedSession) {
+      const session = JSON.parse(savedSession);
+      const staffLabel = session.storeId ? session.storeId : "Active session";
+
+      sessionPill.textContent = session.email
+        ? staffLabel + " signed in as " + session.email
+        : staffLabel + " signed in";
+      sessionPill.classList.add("visible");
+      staffAccessLink.textContent = "Go to staff dashboard";
+      staffAccessLink.setAttribute("href", "#stock");
+    }
+  </script>
+</body>
+</html>
