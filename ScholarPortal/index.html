@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScholarPortal</title>
+  <style>
+    :root {
+      --ink: #2a231c;
+      --muted: #706659;
+      --line: rgba(87, 69, 43, 0.14);
+      --paper: #fffaf1;
+      --paper-strong: #fffdf8;
+      --cream: #f7eedf;
+      --sand: #ecd8b6;
+      --gold: #d3a65c;
+      --sage: #7e9a72;
+      --brick: #b66a4f;
+      --navy: #435f85;
+      --shadow: 0 24px 50px rgba(78, 63, 42, 0.14);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(211, 166, 92, 0.14), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(126, 154, 114, 0.12), transparent 22%),
+        linear-gradient(135deg, #f5ecdd 0%, #fbf7ef 44%, #f4efe5 100%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    .page {
+      width: min(1260px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 42px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #d3a65c, #e7c98a);
+      box-shadow: 0 16px 28px rgba(179, 133, 60, 0.22);
+      color: #5a3f16;
+      font-weight: 700;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .brand-copy p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chip,
+    .primary-button,
+    .secondary-button,
+    .folder-button {
+      border: 0;
+      cursor: pointer;
+      transition: transform 180ms ease, filter 180ms ease;
+    }
+
+    .chip:hover,
+    .primary-button:hover,
+    .secondary-button:hover,
+    .folder-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.02);
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .primary-button {
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--navy), #6f8db6);
+      color: #fff;
+      box-shadow: 0 14px 24px rgba(67, 95, 133, 0.22);
+    }
+
+    .secondary-button,
+    .folder-button {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .hero {
+      background: linear-gradient(160deg, rgba(255, 250, 241, 0.92), rgba(247, 238, 223, 0.88));
+      border: 1px solid var(--line);
+      border-radius: 34px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -70px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(126, 154, 114, 0.14), transparent 60%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(211, 166, 92, 0.12);
+      color: #805917;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(2.2rem, 4vw, 4rem);
+      line-height: 1.03;
+      font-family: Georgia, "Times New Roman", serif;
+      max-width: 860px;
+    }
+
+    .hero p {
+      margin: 14px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 760px;
+      font-size: 1rem;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .flow-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(87, 69, 43, 0.08);
+      min-height: 136px;
+    }
+
+    .step {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(211, 166, 92, 0.14);
+      color: #805917;
+      font-weight: 700;
+    }
+
+    .flow-card strong {
+      display: block;
+      margin: 14px 0 8px;
+      font-size: 1rem;
+    }
+
+    .flow-card span {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.93rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.75fr);
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .panel {
+      background: rgba(255, 251, 244, 0.9);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-size: 1.18rem;
+    }
+
+    .panel p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .folder-card {
+      position: relative;
+      padding: 24px 18px 18px;
+      border-radius: 18px 22px 22px 22px;
+      background: var(--paper);
+      border: 1px solid rgba(87, 69, 43, 0.1);
+      box-shadow: 0 14px 28px rgba(87, 69, 43, 0.08);
+      overflow: hidden;
+    }
+
+    .folder-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18px;
+      width: 88px;
+      height: 18px;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(135deg, #f1d7a6, #e7c98a);
+    }
+
+    .folder-card::after {
+      content: "";
+      position: absolute;
+      inset: 14px 0 auto auto;
+      width: 140px;
+      height: 120px;
+      background: linear-gradient(160deg, rgba(211, 166, 92, 0.12), transparent 70%);
+      pointer-events: none;
+    }
+
+    .notebook-card {
+      position: relative;
+      padding: 20px 18px 18px 26px;
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(252, 247, 238, 0.96));
+      border: 1px solid rgba(87, 69, 43, 0.1);
+      box-shadow: 0 14px 28px rgba(87, 69, 43, 0.08);
+      overflow: hidden;
+    }
+
+    .notebook-card::before {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #d3a65c, #b66a4f);
+    }
+
+    .notebook-card::after {
+      content: "";
+      position: absolute;
+      inset: 16px 0 auto 0;
+      height: 1px;
+      background: rgba(179, 153, 111, 0.24);
+      box-shadow:
+        0 28px 0 rgba(179, 153, 111, 0.24),
+        0 56px 0 rgba(179, 153, 111, 0.24);
+      opacity: 0.55;
+    }
+
+    .course-type {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(67, 95, 133, 0.08);
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .course-card h4 {
+      margin: 0 0 8px;
+      font-size: 1.06rem;
+    }
+
+    .course-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      min-height: 48px;
+    }
+
+    .course-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .info-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .stat-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #fffdf8, #f7eedf);
+      border: 1px solid rgba(87, 69, 43, 0.08);
+    }
+
+    .stat-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+    }
+
+    .stat-card strong {
+      font-size: 1.5rem;
+    }
+
+    .transcript-list,
+    .semester-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .row-card {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fffdf8, #f9f1e5);
+      border: 1px solid rgba(87, 69, 43, 0.08);
+    }
+
+    .row-card strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.98rem;
+    }
+
+    .row-card span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge.ok {
+      background: rgba(126, 154, 114, 0.14);
+      color: #507043;
+    }
+
+    .badge.warn {
+      background: rgba(211, 166, 92, 0.14);
+      color: #8a621e;
+    }
+
+    .fees-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #fffdf8, #f7eedf);
+      border: 1px solid rgba(87, 69, 43, 0.08);
+    }
+
+    .fees-box strong {
+      font-size: 1.55rem;
+    }
+
+    .fees-box p {
+      margin: 8px 0 0;
+    }
+
+    @media (max-width: 1100px) {
+      .flow,
+      .layout,
+      .course-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 24px, 1260px);
+      }
+
+      .topbar,
+      .panel-head,
+      .row-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">SP</div>
+        <div class="brand-copy">
+          <h1>ScholarPortal</h1>
+          <p>Edu-tech course registration, profiles, fees, and transcript access.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="chip" href="#catalog">Courses</a>
+        <a class="chip" href="#semester">Register</a>
+        <a class="chip" href="#profile">Profile</a>
+        <a class="chip" href="#transcript">Transcript</a>
+        <a class="primary-button" href="login.html">Student login</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Module Layout With Notebook-Style Blocks</div>
+      <h2>View Course Catalog -> Add to Semester -> Pay Fees -> View Transcript</h2>
+      <p>ScholarPortal uses a tactile academic layout where course modules look like physical notebooks or folders, helping students browse, register, manage payments, and review academic records in one place.</p>
+
+      <div class="flow">
+        <article class="flow-card">
+          <div class="step">1</div>
+          <strong>View course catalog</strong>
+          <span>Browse departments, units, prerequisites, and seats from a structured subject library.</span>
+        </article>
+        <article class="flow-card">
+          <div class="step">2</div>
+          <strong>Add to semester</strong>
+          <span>Pin selected modules into the current term before final registration approval.</span>
+        </article>
+        <article class="flow-card">
+          <div class="step">3</div>
+          <strong>Pay fees</strong>
+          <span>Check balances, payment deadlines, and semester fee status without leaving the portal.</span>
+        </article>
+        <article class="flow-card">
+          <div class="step">4</div>
+          <strong>View transcript</strong>
+          <span>Review grades, credits earned, and cumulative academic progress after each term.</span>
+        </article>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="panel" id="catalog">
+        <div class="panel-head">
+          <div>
+            <h3>Course catalog</h3>
+            <p>Notebook and folder styled blocks keep the edu-tech interface feeling more tactile and academic.</p>
+          </div>
+          <button class="secondary-button" type="button">Filter by semester</button>
+        </div>
+
+        <div class="course-grid">
+          <article class="folder-card course-card">
+            <span class="course-type">Core Folder</span>
+            <h4>Foundations of Human-Computer Interaction</h4>
+            <p>Interaction design, interface testing, and user-centered systems for digital products.</p>
+            <div class="course-meta">
+              <span>3 credits</span>
+              <span>Tue / Thu</span>
+              <span>Open seats: 12</span>
+            </div>
+            <button class="folder-button" type="button">Add to semester</button>
+          </article>
+
+          <article class="notebook-card course-card">
+            <span class="course-type">Lab Notebook</span>
+            <h4>Applied Data Visualization</h4>
+            <p>Charts, storytelling, and dashboard construction for analytical and presentation contexts.</p>
+            <div class="course-meta">
+              <span>4 credits</span>
+              <span>Mon / Wed</span>
+              <span>Open seats: 8</span>
+            </div>
+            <button class="folder-button" type="button">Add to semester</button>
+          </article>
+
+          <article class="folder-card course-card">
+            <span class="course-type">Elective Folder</span>
+            <h4>Digital Ethics and Policy</h4>
+            <p>Privacy, platform governance, and ethical decision-making in software systems.</p>
+            <div class="course-meta">
+              <span>2 credits</span>
+              <span>Friday</span>
+              <span>Open seats: 19</span>
+            </div>
+            <button class="folder-button" type="button">Add to semester</button>
+          </article>
+
+          <article class="notebook-card course-card">
+            <span class="course-type">Project Notebook</span>
+            <h4>Mobile Systems Studio</h4>
+            <p>Collaborative prototyping, usability iteration, and production-ready mobile workflows.</p>
+            <div class="course-meta">
+              <span>5 credits</span>
+              <span>Wed / Sat</span>
+              <span>Open seats: 5</span>
+            </div>
+            <button class="folder-button" type="button">Add to semester</button>
+          </article>
+        </div>
+      </section>
+
+      <aside class="info-stack">
+        <section class="panel" id="profile">
+          <h3>Courses, Register, Profile</h3>
+          <p>Students can track registration readiness, profile progress, and semester planning from a compact overview.</p>
+          <div class="semester-list">
+            <div class="stat-card">
+              <span>Student profile</span>
+              <strong>88% complete</strong>
+            </div>
+            <div class="stat-card" id="semester">
+              <span>Current semester load</span>
+              <strong>14 credits</strong>
+            </div>
+            <div class="stat-card">
+              <span>Registration window</span>
+              <strong>Open until Apr 18</strong>
+            </div>
+          </div>
+
+          <div class="fees-box">
+            <span style="display:block;color:var(--muted);font-size:0.86rem;">Semester fees due</span>
+            <strong>$2,480</strong>
+            <p>Includes tuition balance, lab materials, and student services for the current term.</p>
+            <button class="primary-button" type="button" style="margin-top: 14px;">Pay fees</button>
+          </div>
+        </section>
+
+        <section class="panel" id="transcript">
+          <h3>Transcript</h3>
+          <p>Transcript records stay close to registration and fee actions so academic history never feels buried.</p>
+          <div class="transcript-list">
+            <div class="row-card">
+              <div>
+                <strong>Database Systems</strong>
+                <span>Completed in Fall 2025</span>
+              </div>
+              <span class="badge ok">Grade A</span>
+            </div>
+            <div class="row-card">
+              <div>
+                <strong>Web Application Design</strong>
+                <span>Completed in Fall 2025</span>
+              </div>
+              <span class="badge ok">Grade A-</span>
+            </div>
+            <div class="row-card">
+              <div>
+                <strong>Quantitative Methods</strong>
+                <span>Completed in Spring 2025</span>
+              </div>
+              <span class="badge warn">Grade B+</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <script>
+    const SESSION_KEY = "scholarportal-student-session";
+    const activeSession = sessionStorage.getItem(SESSION_KEY);
+
+    if (!activeSession) {
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>
