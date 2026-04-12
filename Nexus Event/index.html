@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Events | Dashboard</title>
+  <style>
+    :root {
+      --bg: #fcedd8;
+      --paper: #fff7ea;
+      --white: #fffdf8;
+      --ink: #b0183d;
+      --muted: #8c3b58;
+      --red: #ff5e5e;
+      --blue: #e23c64;
+      --yellow: #ffd464;
+      --green: #fbb59b;
+      --pink: #ffb2c3;
+      --purple: #f8c6d7;
+      --shadow: 8px 8px 0 #b0183d;
+      --shadow-soft: 8px 8px 0 rgba(176, 24, 61, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 20px 120px;
+      font-family: "Arial Black", "Segoe UI", sans-serif;
+      color: #76112b;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255, 212, 100, 0.34), transparent 14%),
+        radial-gradient(circle at 87% 14%, rgba(226, 60, 100, 0.2), transparent 14%),
+        linear-gradient(180deg, #fff7ef 0%, var(--bg) 100%);
+    }
+
+    .page {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 22px;
+    }
+
+    .topbar,
+    .hero,
+    .panel,
+    .event-card,
+    .market-box,
+    .ticket-card,
+    .qr-card {
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow);
+      background: var(--white);
+    }
+
+    .topbar {
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+      position: sticky;
+      top: 10px;
+      z-index: 5;
+      background: var(--paper);
+    }
+
+    .brand {
+      font-size: 1.5rem;
+      text-transform: uppercase;
+    }
+
+    .flow {
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .user-tools,
+    .hero-actions,
+    .toolbar-actions,
+    .headline-tools,
+    .ticket-flags {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .user-tools {
+      justify-content: flex-end;
+    }
+
+    .badge,
+    .step-pill,
+    .toolbar-chip,
+    .icon-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 10px 14px;
+      background: var(--yellow);
+      font-size: 0.9rem;
+    }
+
+    .toolbar-chip,
+    .icon-badge {
+      background: #fff;
+    }
+
+    .logout-btn,
+    .cta-btn,
+    .ghost-btn,
+    .choose-btn,
+    .ticket-btn {
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow);
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .logout-btn:hover,
+    .cta-btn:hover,
+    .ghost-btn:hover,
+    .choose-btn:hover,
+    .ticket-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 10px 10px 0 var(--ink);
+    }
+
+    .logout-btn,
+    .ghost-btn {
+      background: var(--paper);
+      color: #76112b;
+      padding: 12px 14px;
+    }
+
+    .cta-btn,
+    .choose-btn,
+    .ticket-btn {
+      background: var(--red);
+      color: #fff;
+      padding: 15px 18px;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      display: grid;
+      gap: 22px;
+      padding: 24px;
+      background: radial-gradient(circle at 14% 16%, rgba(255, 212, 100, 0.3), transparent 18%), linear-gradient(145deg, #fff4ea 0%, #ffe7e8 52%, #ffd464 100%);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 10px 14px;
+      background: var(--blue);
+      color: #fff;
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      text-transform: uppercase;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+    }
+
+    h1 {
+      margin: 16px 0 14px;
+      font-size: clamp(2.6rem, 4.8vw, 4.8rem);
+      line-height: 0.9;
+      text-transform: uppercase;
+    }
+
+    .hero p,
+    .panel p,
+    .event-meta,
+    .ticket-meta,
+    .ticket-note,
+    .headline-meta,
+    .qr-copy,
+    .summary-row,
+    .footer-buy span {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      margin-top: 24px;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      text-transform: uppercase;
+    }
+
+    .step-grid,
+    .event-grid,
+    .market-header,
+    .ticket-grid,
+    .summary-grid,
+    .form-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .step-grid,
+    .event-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .step-pill {
+      background: #ffffff;
+      min-height: 76px;
+      text-align: center;
+      padding: 14px;
+      text-transform: uppercase;
+    }
+
+        .event-card {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      background: linear-gradient(145deg, #fff7ea, #fffdf8);
+    }
+
+    .event-card:nth-child(1) { background: #fff4df; }
+    .event-card:nth-child(2) { background: #eef5ff; }
+    .event-card:nth-child(3) { background: #fff0f4; }
+    .event-card:nth-child(4) { background: #f3ffe9; }
+
+    .event-card strong,
+    .ticket-card strong,
+    .headline-copy strong {
+      font-size: 1.08rem;
+      text-transform: uppercase;
+    }
+
+    .event-card.active,
+    .ticket-card.active {
+      outline: 4px solid var(--ink);
+      outline-offset: -8px;
+    }
+
+    .market-box {
+      padding: 18px;
+    }
+
+    .event-headline {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .headline-copy strong {
+      display: block;
+      font-size: 1.48rem;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .scarcity-bar {
+      padding: 12px 16px;
+      text-align: center;
+      background: #ffe1e6;
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow-soft);
+      font-size: 0.95rem;
+      text-transform: uppercase;
+    }
+
+    .market-map {
+      min-height: 380px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, #fff9f2 0%, #ffe6e8 100%);
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .seat-map-shell {
+      width: min(580px, 100%);
+      aspect-ratio: 1.42 / 1;
+      position: relative;
+    }
+
+    .seat-bowl {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(12% 30%, 34% 4%, 66% 4%, 88% 30%, 88% 78%, 72% 96%, 28% 96%, 12% 78%);
+      background:
+        radial-gradient(circle at 50% 16%, rgba(255,255,255,0.95) 0 18%, transparent 18.5%),
+        radial-gradient(circle at 50% 40%, #ffffff 0 26%, transparent 26.4%),
+        radial-gradient(circle at 50% 66%, #ffffff 0 39%, transparent 39.4%),
+        linear-gradient(180deg, #fffdfd 0%, #f7d8df 100%);
+      border: 3px solid var(--ink);
+    }
+
+    .seat-stage,
+    .seat-zone,
+    .seat-pill {
+      position: absolute;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 rgba(18, 18, 18, 0.18);
+      text-align: center;
+      font-size: 0.84rem;
+      background: #fff;
+      padding: 8px 12px;
+    }
+
+    .seat-stage {
+      top: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #b0183d; color: #fff;
+      text-transform: uppercase;
+    }
+
+    .seat-zone.purple { background: var(--purple); }
+    .seat-zone.yellow { background: #ffe88d; }
+    .seat-zone.green { background: #c8f2b0; }
+    .seat-zone.pink { background: #ffc3dc; }
+
+    .coming-soon {
+      width: min(500px, 100%);
+      min-height: 300px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: #fff;
+      padding: 24px;
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow);
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12)),
+        linear-gradient(145deg, #1a1a1a 0 40%, #5e2bff 40% 72%, #ff60a8 72% 100%);
+    }
+
+    .coming-soon strong {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    .listing-count {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+    }
+
+    .ticket-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .ticket-card {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .ticket-card:nth-child(1) { background: #fff8e2; }
+    .ticket-card:nth-child(2) { background: #ffe6ea; }
+    .ticket-card:nth-child(3) { background: #eaf2ff; }
+    .ticket-card:nth-child(4) { background: #f3ffe9; }
+    .ticket-card:nth-child(5) { background: #f7edff; }
+
+    .ticket-main,
+    .ticket-side {
+      display: grid;
+      gap: 10px;
+    }
+
+    .ticket-side {
+      min-width: 160px;
+      justify-items: end;
+      text-align: right;
+    }
+
+    .ticket-flag {
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 rgba(18, 18, 18, 0.12);
+      padding: 6px 10px;
+      background: #fff;
+      font-size: 0.84rem;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .ticket-price {
+      font-size: 1.55rem;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .ticket-score {
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 8px 10px;
+      background: linear-gradient(90deg, #ffd464, #ffb18e);
+      font-size: 0.88rem;
+    }
+
+    .ticket-score.warn { background: var(--yellow); }
+    .ticket-score.hot { background: var(--pink); }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 3px solid var(--ink);
+      background: #fffef8;
+      padding: 14px;
+      font: inherit;
+      color: #76112b;
+      box-shadow: 5px 5px 0 rgba(18, 18, 18, 0.12);
+    }
+
+    .qr-card {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+      background: #fff;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px dashed rgba(18, 18, 18, 0.18);
+      padding-bottom: 10px;
+    }
+
+    .summary-row strong {
+      color: #76112b;
+      font-family: "Arial Black", "Segoe UI", sans-serif;
+    }
+
+    .qr-box {
+      width: 170px;
+      height: 170px;
+      border: 4px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+      background:
+        linear-gradient(90deg, #111 10px, transparent 10px) 0 0 / 34px 34px,
+        linear-gradient(#111 10px, transparent 10px) 0 0 / 34px 34px,
+        linear-gradient(90deg, transparent 24px, #111 24px) 0 0 / 34px 34px,
+        linear-gradient(transparent 24px, #111 24px) 0 0 / 34px 34px,
+        #fff;
+    }
+
+    .footer-buy {
+      position: fixed;
+      left: 20px;
+      right: 20px;
+      bottom: 18px;
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow);
+      background: linear-gradient(90deg, #ffd464, #ffb18e);
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer-buy strong {
+      font-size: 1.05rem;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 1080px) {
+      .topbar,
+      .hero,
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .flow {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 12px 12px 130px;
+      }
+
+      .step-grid,
+      .event-grid,
+      .event-headline,
+      .ticket-card {
+        grid-template-columns: 1fr;
+      }
+
+      .ticket-side,
+      .headline-tools {
+        justify-items: start;
+        justify-content: flex-start;
+        text-align: left;
+      }
+
+      .footer-buy {
+        left: 12px;
+        right: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">Nexus Events</div>
+      <div class="flow">Select Event -> Review Map -> Choose Listing -> Enter Attendee Info -> Get QR Code</div>
+      <div class="user-tools">
+        <div id="userBadge" class="badge"></div>
+        <button id="logoutBtn" class="logout-btn" type="button">Log Out</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Marketplace Ticketing</div>
+        <h1>Compare listings. Lock the best seats.</h1>
+        <p>Nexus Events now uses a resale-style ticket layout with event headers, scarcity alerts, seat-map previews, quantity tools, and listing cards inspired by modern ticket marketplaces.</p>
+        <div class="hero-actions">
+          <button id="topBuyBtn" class="cta-btn" type="button">Buy Tickets</button>
+          <button id="jumpEventsBtn" class="ghost-btn" type="button">View Events</button>
+        </div>
+      </div>
+      
+    </section>
+
+    <section class="content">
+      <section class="panel">
+        <h2>Event Board</h2>
+        <p>Choose one featured event, then explore the map or listing panel before checking out.</p>
+
+        <div class="step-grid">
+          <div class="step-pill">1. Select Event</div>
+          <div class="step-pill">2. Review Seat Map</div>
+          <div class="step-pill">3. Choose Listing</div>
+          <div class="step-pill">4. Generate QR</div>
+        </div>
+
+        <div id="eventGrid" class="event-grid"></div>
+
+        <div class="market-header">
+          <div class="market-box">
+            <div class="event-headline">
+
+              <div class="headline-copy">
+                <strong id="marketTitle">My Chemical Romance Tickets</strong>
+                <div id="marketDate" class="headline-meta">Sat · Nov 14 · 7:00 PM</div>
+                <div id="marketVenue" class="headline-meta">Philippine Arena, Bulacan, Philippines</div>
+              </div>
+              <div class="headline-tools">
+                <div class="icon-badge" aria-hidden="true">?</div>
+                <div class="icon-badge" aria-hidden="true">?</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="scarcityBar" class="scarcity-bar">Only 1% of tickets left</div>
+          <div id="marketMap" class="market-map"></div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="toolbar-actions">
+            <button class="toolbar-chip" type="button">Filters</button>
+            <button class="toolbar-chip" type="button">Quantity</button>
+          </div>
+          <div id="listingCount" class="listing-count">5 listings</div>
+        </div>
+
+        <h2 style="margin-top: 24px;">Available Listings</h2>
+        <p>Choose the best section or ticket type from the live offers below.</p>
+        <div id="ticketGrid" class="ticket-grid"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Attendee + QR</h2>
+        <p>Fill in the guest details after choosing a listing to generate the booking summary and entry code.</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="attendeeName">Attendee Name</label>
+            <input id="attendeeName" type="text" placeholder="Enter full name">
+          </div>
+          <div class="field">
+            <label for="attendeeEmail">Email</label>
+            <input id="attendeeEmail" type="email" placeholder="name@email.com">
+          </div>
+          <div class="field">
+            <label for="guestCount">Guest Count</label>
+            <select id="guestCount">
+              <option>1 ticket</option>
+              <option>2 tickets</option>
+              <option>3 tickets</option>
+              <option>4 tickets</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button id="generateBtn" class="cta-btn" type="button">Generate QR Code</button>
+          <button id="resetBtn" class="ghost-btn" type="button">Reset Form</button>
+        </div>
+
+        <div class="summary-grid">
+          <article class="qr-card">
+            <div class="summary-row"><span>Event</span><strong id="summaryEvent">My Chemical Romance Tickets</strong></div>
+            <div class="summary-row"><span>Ticket</span><strong id="summaryTier">Section 109</strong></div>
+            <div class="summary-row"><span>Venue</span><strong id="summaryVenue">Philippine Arena, Bulacan, Philippines</strong></div>
+            <div class="summary-row"><span>Attendee</span><strong id="summaryAttendee">Waiting for details</strong></div>
+            <div class="summary-row"><span>Status</span><strong id="summaryStatus">Ready to book</strong></div>
+            <div class="qr-box" aria-hidden="true"></div>
+            <div id="qrCopy" class="qr-copy">Your QR ticket will be generated here after you enter attendee information and confirm the booking.</div>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer-buy">
+    <div>
+      <strong id="footerTitle">My Chemical Romance Tickets • Section 109</strong>
+      <span id="footerMeta">Philippine Arena, Bulacan, Philippines • PHP15,012</span>
+    </div>
+    <button id="footerBuyBtn" class="cta-btn" type="button">Buy Ticket Now</button>
+  </footer>
+
+    <script>
+    const SESSION_KEY = "nexus-events-active-user";
+    const userBadge = document.getElementById("userBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const eventGrid = document.getElementById("eventGrid");
+    const ticketGrid = document.getElementById("ticketGrid");
+    const attendeeName = document.getElementById("attendeeName");
+    const attendeeEmail = document.getElementById("attendeeEmail");
+    const guestCount = document.getElementById("guestCount");
+    const generateBtn = document.getElementById("generateBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const topBuyBtn = document.getElementById("topBuyBtn");
+    const jumpEventsBtn = document.getElementById("jumpEventsBtn");
+    const footerBuyBtn = document.getElementById("footerBuyBtn");
+    const summaryEvent = document.getElementById("summaryEvent");
+    const summaryTier = document.getElementById("summaryTier");
+    const summaryVenue = document.getElementById("summaryVenue");
+    const summaryAttendee = document.getElementById("summaryAttendee");
+    const summaryStatus = document.getElementById("summaryStatus");
+    const qrCopy = document.getElementById("qrCopy");
+    const footerTitle = document.getElementById("footerTitle");
+    const footerMeta = document.getElementById("footerMeta");
+    const marketTitle = document.getElementById("marketTitle");
+    const marketDate = document.getElementById("marketDate");
+    const marketVenue = document.getElementById("marketVenue");
+    const scarcityBar = document.getElementById("scarcityBar");
+    const marketMap = document.getElementById("marketMap");
+    const listingCount = document.getElementById("listingCount");
+
+
+    const activeUser = sessionStorage.getItem(SESSION_KEY);
+
+    if (!activeUser) {
+      window.location.href = "login.html";
+    }
+
+    function svgToDataUri(svg) {
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function buildPoster(kind) {
+      const posters = {
+        mcr: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'><rect width='600' height='600' fill='#171312'/><rect width='600' height='600' fill='url(#g)'/><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#1a1415'/><stop offset='1' stop-color='#3a171f'/></linearGradient></defs><circle cx='300' cy='140' r='70' fill='#fcedd8' opacity='.12'/><rect x='95' y='170' width='410' height='300' rx='22' fill='#0f0f10' stroke='#ff5e5e' stroke-width='8'/><text x='300' y='118' text-anchor='middle' fill='#fcedd8' font-size='46' font-family='Arial Black'>MY CHEMICAL</text><text x='300' y='165' text-anchor='middle' fill='#ff5e5e' font-size='60' font-family='Arial Black'>ROMANCE</text><circle cx='180' cy='320' r='54' fill='#fcedd8'/><circle cx='300' cy='300' r='58' fill='#fcedd8'/><circle cx='420' cy='320' r='54' fill='#fcedd8'/><rect x='132' y='374' width='96' height='84' rx='18' fill='#1a1a1d'/><rect x='252' y='360' width='96' height='98' rx='18' fill='#1a1a1d'/><rect x='372' y='374' width='96' height='84' rx='18' fill='#1a1a1d'/><text x='300' y='530' text-anchor='middle' fill='#ffd464' font-size='30' font-family='Arial Black'>LIVE TICKET</text></svg>",
+        laufey: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'><rect width='600' height='600' fill='#fff8f0'/><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fcedd8'/><stop offset='.55' stop-color='#ffd464'/><stop offset='1' stop-color='#e23c64'/></linearGradient></defs><rect x='40' y='40' width='520' height='520' rx='30' fill='url(#g)' opacity='.46'/><ellipse cx='300' cy='230' rx='120' ry='140' fill='#f5c7ae'/><path d='M188 208c24-84 197-86 221 0-38-48-59-66-110-66s-76 15-111 66z' fill='#6b2a21'/><ellipse cx='255' cy='242' rx='14' ry='11' fill='#40231f'/><ellipse cx='346' cy='242' rx='14' ry='11' fill='#40231f'/><path d='M245 316c40 28 76 28 116 0' stroke='#8c3b58' stroke-width='10' fill='none' stroke-linecap='round'/><path d='M150 140c38-80 92-112 150-112s116 34 154 112c-26-20-58-34-84-42 18 28 29 62 31 95-29-40-61-68-101-82-52-18-106 0-160 29 0-35 8-69 27-99-22 10-47 26-67 49z' fill='#5d2f2a'/><text x='300' y='500' text-anchor='middle' fill='#b0183d' font-size='70' font-family='Arial Black'>LAUFEY</text></svg>",
+        lowlands: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffd464'/><stop offset='.55' stop-color='#ff5e5e'/><stop offset='1' stop-color='#b0183d'/></linearGradient></defs><rect width='600' height='600' fill='url(#g)'/><rect x='60' y='64' width='480' height='130' rx='24' fill='#6f1230' opacity='.88'/><text x='300' y='146' text-anchor='middle' fill='#fff' font-size='76' font-family='Arial Black'>LOWLANDS</text><path d='M80 430c46-60 84-82 120-82s64 22 99 22 64-22 97-22 74 22 124 82v90H80z' fill='#fcedd8' opacity='.22'/><circle cx='140' cy='344' r='22' fill='#fff'/><circle cx='210' cy='330' r='24' fill='#fff'/><circle cx='282' cy='340' r='22' fill='#fff'/><circle cx='355' cy='332' r='24' fill='#fff'/><circle cx='428' cy='344' r='22' fill='#fff'/><circle cx='500' cy='334' r='22' fill='#fff'/><text x='300' y='528' text-anchor='middle' fill='#fff' font-size='34' font-family='Arial Black'>3-DAY PASS</text></svg>",
+        tyler: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600'><rect width='600' height='600' fill='#131210'/><defs><radialGradient id='glow' cx='50%' cy='30%' r='52%'><stop offset='0' stop-color='#fcedd8'/><stop offset='.55' stop-color='#fcedd8' stop-opacity='.28'/><stop offset='1' stop-color='#131210' stop-opacity='0'/></radialGradient></defs><rect width='600' height='600' fill='url(#glow)'/><ellipse cx='310' cy='270' rx='114' ry='148' fill='#1f1f1f'/><path d='M235 128c5-44 28-72 55-72 20 0 32 9 44 28 10-19 24-28 44-28 29 0 53 31 58 78-22-13-41-16-64-15-15 0-28 2-38 8-13-6-29-8-44-8-19 0-36 3-55 9z' fill='#171717'/><rect x='238' y='216' width='56' height='36' rx='16' fill='#090909'/><rect x='322' y='216' width='56' height='36' rx='16' fill='#090909'/><path d='M286 339c26 18 54 18 80 0' stroke='#2d2d2d' stroke-width='14' fill='none' stroke-linecap='round'/><path d='M90 384c40-64 93-95 139-95 16 0 28 2 43 7-34 14-62 35-87 65-20 24-34 49-45 78z' fill='#202020'/><text x='300' y='530' text-anchor='middle' fill='#fcedd8' font-size='58' font-family='Arial Black'>TYLER, THE CREATOR</text></svg>"
+      };
+
+      return svgToDataUri(posters[kind] || posters.lowlands);
+    }
+
+    const events = [
+      {
+        id: 1,
+        title: "My Chemical Romance Tickets",
+        venue: "Philippine Arena, Bulacan, Philippines",
+        date: "Sat · Nov 14 · 7:00 PM",
+        cardMeta: "Rescheduled from 25 Apr 2026",
+        scarcity: "Only 1% of tickets left",
+        mapType: "arena",
+        artist: "My Chemical Romance",
+        poster: buildPoster("mcr"),
+        listings: [
+          { id: 101, name: "Section 109", price: "PHP15,012", quantity: "1 - 4 tickets together", view: "Clear view", badge: "Top choice", score: "10.0 Amazing" },
+          { id: 102, name: "Section 210", price: "PHP17,720", quantity: "2 tickets together", view: "Clear view", badge: "Selling fast", score: "7.9 Great" },
+          { id: 103, name: "VIP Standing", price: "PHP26,418", quantity: "1 - 2 tickets", view: "Closest to stage", badge: "Premium", score: "9.5 Excellent" },
+          { id: 104, name: "Section 106", price: "PHP15,012", quantity: "2 tickets together", view: "Center section", badge: "Best value", score: "8.8 Great" },
+          { id: 105, name: "Standing B", price: "PHP23,896", quantity: "1 ticket", view: "Floor access", badge: "Low inventory", score: "8.2 Strong" }
+        ]
+      },
+      {
+        id: 2,
+        title: "Lowlands Festival 3-Day Pass",
+        venue: "Evenemententerrein Biddinghuizen, Netherlands",
+        date: "Fri-Sun · Aug 21 · 12:00 PM",
+        cardMeta: "Tyler, The Creator, Lorde, Turnstile and many more",
+        scarcity: "Only 1% of tickets left",
+        mapType: "coming-soon",
+        artist: "Lowlands Festival",
+        poster: buildPoster("lowlands"),
+        listings: [
+          { id: 201, name: "General Admission", price: "PHP23,626", quantity: "1 ticket", view: "Festival grounds access", badge: "Only listing", score: "Guaranteed" }
+        ]
+      },
+      {
+        id: 3,
+        title: "Laufey",
+        venue: "SM Mall of Asia Arena, Pasay, Metro Manila, Philippines",
+        date: "Tue · May 26 · 12:00 AM",
+        cardMeta: "Only 1% of tickets left",
+        scarcity: "Only 1% of tickets left",
+        mapType: "arena",
+        artist: "Laufey",
+        poster: buildPoster("laufey"),
+        listings: [
+          { id: 301, name: "Floor Standing", price: "PHP9,767", quantity: "2 tickets together", view: "Clear view", badge: "Best price", score: "8.9 Great" },
+          { id: 302, name: "SVIP", price: "PHP10,390", quantity: "1 ticket", view: "Clear view", badge: "Likely to sell out", score: "Hot" },
+          { id: 303, name: "Section 516", price: "PHP10,744", quantity: "2 tickets together", view: "Great upper bowl", badge: "7.0 Great", score: "7.0 Great" },
+          { id: 304, name: "Section 407", price: "PHP19,535", quantity: "2 left", view: "Center upper tier", badge: "Low stock", score: "9.2 Strong" },
+          { id: 305, name: "Floor Right", price: "PHP23,896", quantity: "Premium pair", view: "Front floor", badge: "Premium view", score: "9.8 Amazing" }
+        ]
+      },
+      {
+        id: 4,
+        title: "City Pulse Expo",
+        venue: "Grand Pavilion",
+        date: "May 11 · 1:00 PM",
+        cardMeta: "Curated expo sessions and creator lounges",
+        scarcity: "Fast-moving weekend passes",
+        mapType: "arena",
+        artist: "Tyler, The Creator Special",
+        poster: buildPoster("tyler"),
+        listings: [
+          { id: 401, name: "Weekend Pass", price: "PHP6,200", quantity: "1 - 4 passes", view: "Expo floor", badge: "Top choice", score: "8.4 Great" },
+          { id: 402, name: "Creator Lounge", price: "PHP10,900", quantity: "2 passes", view: "Priority talks", badge: "VIP access", score: "9.0 Excellent" }
+        ]
+      }
+    ];
+
+    let selectedEvent = events[0];
+    let selectedTicket = selectedEvent.listings[0];
+
+    function renderEvents() {
+      eventGrid.innerHTML = "";
+
+      events.forEach(function (eventItem) {
+        const card = document.createElement("article");
+        card.className = "event-card" + (selectedEvent.id === eventItem.id ? " active" : "");
+        card.innerHTML =
+
+          "<strong>" + eventItem.title + "</strong>" +
+          '<div class="event-meta">' + eventItem.cardMeta + "<br>" + eventItem.date + "<br>" + eventItem.venue + "</div>" +
+          '<button class="choose-btn" type="button" data-event-id="' + eventItem.id + '">Select Event</button>';
+        eventGrid.appendChild(card);
+      });
+    }
+
+    function renderListings() {
+      ticketGrid.innerHTML = "";
+      listingCount.textContent = selectedEvent.listings.length + (selectedEvent.listings.length === 1 ? " listing" : " listings");
+
+      selectedEvent.listings.forEach(function (ticket) {
+        const card = document.createElement("article");
+        const scoreTone = ticket.score === "Hot" ? " hot" : ticket.score.indexOf("7.0") !== -1 ? " warn" : "";
+        card.className = "ticket-card" + (selectedTicket.id === ticket.id ? " active" : "");
+        card.innerHTML =
+          '<div class="ticket-main">' +
+          "<strong>" + ticket.name + "</strong>" +
+          '<div class="ticket-meta">' + ticket.quantity + "<br>" + ticket.view + "</div>" +
+          '<div class="ticket-flags"><span class="ticket-flag">' + ticket.badge + "</span></div>" +
+          '<div class="ticket-note">Artist-linked listing ready for instant digital delivery.</div>' +
+          '<button class="ticket-btn" type="button" data-ticket-id="' + ticket.id + '">Choose Listing</button>' +
+          "</div>" +
+          '<div class="ticket-side">' +
+          '<div class="ticket-price">' + ticket.price + "</div>" +
+          '<div class="ticket-score' + scoreTone + '">' + ticket.score + "</div>" +
+          "</div>";
+        ticketGrid.appendChild(card);
+      });
+    }
+
+    function renderMarketMap() {
+      if (selectedEvent.mapType === "coming-soon") {
+        marketMap.innerHTML = '<div class="coming-soon"><div><strong>Seat Map Coming Soon</strong><div>We are putting the finishing touches on this event map. Listings are already available below.</div></div></div>';
+        return;
+      }
+
+      const secondListing = selectedEvent.listings[1] ? selectedEvent.listings[1].price : selectedEvent.listings[0].price;
+      marketMap.innerHTML =
+        '<div class="seat-map-shell">' +
+        '<div class="seat-bowl"></div>' +
+        '<div class="seat-stage">Stage</div>' +
+        '<div class="seat-zone purple" style="top:14%; left:38%; right:38%;">VIP Standing</div>' +
+        '<div class="seat-zone yellow" style="top:35%; left:24%; width:20%;">Section 109</div>' +
+        '<div class="seat-zone pink" style="top:45%; right:23%; width:20%;">Section 210</div>' +
+        '<div class="seat-zone green" style="bottom:14%; left:38%; width:24%;">Floor Standing</div>' +
+        '<div class="seat-pill" style="top:8%; right:30%;">' + selectedEvent.listings[0].price + '<br>2 left</div>' +
+        '<div class="seat-pill" style="top:52%; left:20%;">' + secondListing + '<br>Clear view</div>' +
+        '<div class="seat-pill" style="bottom:8%; left:41%;">' + selectedTicket.price + '<br>Selected</div>' +
+        '</div>';
+    }
+
+    function syncSummary() {
+      summaryEvent.textContent = selectedEvent.title;
+      summaryTier.textContent = selectedTicket.name;
+      summaryVenue.textContent = selectedEvent.venue;
+      marketTitle.textContent = selectedEvent.title;
+      marketDate.textContent = selectedEvent.date;
+      marketVenue.textContent = selectedEvent.venue;
+      scarcityBar.textContent = selectedEvent.scarcity;
+      footerTitle.textContent = selectedEvent.title + ' • ' + selectedTicket.name;
+      footerMeta.textContent = selectedEvent.venue + ' • ' + selectedTicket.price;
+
+    }
+
+    function generateQrTicket() {
+      const attendee = attendeeName.value.trim();
+      const email = attendeeEmail.value.trim();
+
+      if (!attendee || !email) {
+        summaryAttendee.textContent = "Missing attendee info";
+        summaryStatus.textContent = "Need attendee details";
+        qrCopy.textContent = "Enter the attendee name and email before generating the QR code.";
+        return;
+      }
+
+      summaryAttendee.textContent = attendee + ' • ' + guestCount.value;
+      summaryStatus.textContent = "QR ticket generated";
+      qrCopy.textContent =
+        "QR generated for " + attendee + " (" + email + ") for " + selectedEvent.title +
+        " with " + selectedTicket.name + " at " + selectedEvent.venue + ".";
+    }
+
+    function resetForm() {
+      selectedEvent = events[0];
+      selectedTicket = events[0].listings[0];
+      attendeeName.value = "";
+      attendeeEmail.value = "";
+      guestCount.selectedIndex = 0;
+      summaryAttendee.textContent = "Waiting for details";
+      summaryStatus.textContent = "Ready to book";
+      qrCopy.textContent = "Your QR ticket will be generated here after you enter attendee information and confirm the booking.";
+      renderEvents();
+      renderListings();
+      renderMarketMap();
+      syncSummary();
+    }
+
+    eventGrid.addEventListener("click", function (event) {
+      const button = event.target.closest("button[data-event-id]");
+      if (!button) {
+        return;
+      }
+
+      const nextEvent = events.find(function (item) {
+        return item.id === Number(button.getAttribute("data-event-id"));
+      });
+
+      if (!nextEvent) {
+        return;
+      }
+
+      selectedEvent = nextEvent;
+      selectedTicket = nextEvent.listings[0];
+      renderEvents();
+      renderListings();
+      renderMarketMap();
+      syncSummary();
+    });
+
+    ticketGrid.addEventListener("click", function (event) {
+      const button = event.target.closest("button[data-ticket-id]");
+      if (!button) {
+        return;
+      }
+
+      const nextTicket = selectedEvent.listings.find(function (item) {
+        return item.id === Number(button.getAttribute("data-ticket-id"));
+      });
+
+      if (!nextTicket) {
+        return;
+      }
+
+      selectedTicket = nextTicket;
+      renderListings();
+      renderMarketMap();
+      syncSummary();
+    });
+
+    generateBtn.addEventListener("click", generateQrTicket);
+    topBuyBtn.addEventListener("click", function () {
+      document.querySelector(".panel:last-of-type").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    footerBuyBtn.addEventListener("click", generateQrTicket);
+    jumpEventsBtn.addEventListener("click", function () {
+      eventGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    resetBtn.addEventListener("click", resetForm);
+    logoutBtn.addEventListener("click", function () {
+      sessionStorage.removeItem(SESSION_KEY);
+      window.location.href = "login.html";
+    });
+
+    userBadge.textContent = "Signed in: " + activeUser;
+    renderEvents();
+    renderListings();
+    renderMarketMap();
+    syncSummary();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
