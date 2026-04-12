@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayRoll Edge Login</title>
+  <style>
+    :root {
+      --navy-950: #071425;
+      --navy-900: #0b1d36;
+      --navy-800: #17325d;
+      --sky-200: #c7dafd;
+      --cyan-300: #82d7f7;
+      --ink: #eff4ff;
+      --muted: #9fb2d7;
+      --line: rgba(170, 197, 255, 0.12);
+      --surface: rgba(11, 25, 46, 0.94);
+      --shadow: 0 28px 60px rgba(2, 8, 18, 0.34);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(130, 215, 247, 0.14), transparent 26%),
+        radial-gradient(circle at bottom right, rgba(240, 197, 106, 0.12), transparent 22%),
+        linear-gradient(140deg, var(--navy-950) 0%, var(--navy-900) 42%, #102545 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .shell {
+      width: min(1040px, 100%);
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      border-radius: 34px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .showcase {
+      padding: 42px;
+      display: grid;
+      gap: 28px;
+      align-content: space-between;
+      background:
+        radial-gradient(circle at top left, rgba(199, 218, 253, 0.14), transparent 22%),
+        linear-gradient(145deg, #112746, #17325d 48%, #21467f 100%);
+    }
+
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+
+    .showcase h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 4vw, 3.6rem);
+      line-height: 1.04;
+      font-family: Georgia, "Times New Roman", serif;
+      max-width: 500px;
+    }
+
+    .showcase p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 470px;
+    }
+
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .security-card {
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(234, 241, 255, 0.05);
+      border: 1px solid var(--line);
+      min-height: 146px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(199, 218, 253, 0.18), rgba(130, 215, 247, 0.18));
+      position: relative;
+    }
+
+    .icon::before,
+    .icon::after {
+      content: "";
+      position: absolute;
+    }
+
+    .icon.face::before {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--sky-200);
+      top: 10px;
+      left: 19px;
+    }
+
+    .icon.face::after {
+      width: 30px;
+      height: 18px;
+      border-radius: 999px 999px 12px 12px;
+      border: 2px solid var(--sky-200);
+      border-top: 0;
+      bottom: 10px;
+      left: 14px;
+    }
+
+    .icon.finger::before {
+      width: 28px;
+      height: 36px;
+      border-radius: 50% 50% 45% 45%;
+      border: 2px solid var(--sky-200);
+      top: 10px;
+      left: 15px;
+    }
+
+    .icon.finger::after {
+      width: 18px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--sky-200);
+      top: 15px;
+      left: 20px;
+    }
+
+    .security-card strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .security-card span {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .card {
+      padding: 42px 34px;
+      display: grid;
+      gap: 18px;
+      align-content: center;
+      background: rgba(7, 20, 37, 0.92);
+    }
+
+    .eyebrow {
+      color: var(--cyan-300);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    input,
+    select {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(234, 241, 255, 0.05);
+      color: var(--ink);
+      padding: 13px 14px;
+      margin-top: 8px;
+      font: inherit;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .primary,
+    .secondary {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 18px;
+      text-align: center;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .primary {
+      color: #081524;
+      background: linear-gradient(135deg, #b8d3ff, #82d7f7);
+      font-weight: 700;
+    }
+
+    .secondary {
+      background: rgba(234, 241, 255, 0.05);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .showcase,
+      .card {
+        padding: 28px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .security-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="showcase">
+      <div>
+        <div class="brand">PayRoll Edge</div>
+        <h1>Secure payroll access for staff, timesheets, payslips, and tax view management.</h1>
+      </div>
+
+      <p>Use your corporate credentials to review payroll cycles, confirm pay data, and access export-ready records with a security-forward experience.</p>
+
+      <div class="security-grid">
+        <article class="security-card">
+          <div class="icon finger" aria-hidden="true"></div>
+          <strong>Fingerprint check</strong>
+          <span>Biometric verification protects approvals, exports, and payroll close actions.</span>
+        </article>
+        <article class="security-card">
+          <div class="icon face" aria-hidden="true"></div>
+          <strong>Face ID step</strong>
+          <span>Identity validation helps keep payslips and tax summaries visible only to the right users.</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">Corporate Login</div>
+      <h2>Welcome back</h2>
+      <p>Sign in to manage payroll operations, tax calculations, and staff records.</p>
+
+      <form id="loginForm">
+        <label for="email">Work email
+          <input id="email" type="email" placeholder="manager@company.com" required>
+        </label>
+        <label for="role">Access role
+          <select id="role">
+            <option>Payroll Manager</option>
+            <option>Finance Lead</option>
+            <option>HR Administrator</option>
+          </select>
+        </label>
+        <label for="password">Password
+          <input id="password" type="password" placeholder="Enter your password" required>
+        </label>
+        <div class="row">
+          <span>Remember this secure device</span>
+          <span>Reset password</span>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit">Sign in securely</button>
+          <a class="secondary" href="index.html">Back to dashboard</a>
+        </div>
+        <p id="status" style="margin:0;color:var(--muted);font-size:0.92rem;"></p>
+      </form>
+    </section>
+  </div>
+  <script>
+    const SESSION_KEY = "payroll-edge-session";
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const roleInput = document.getElementById("role");
+    const passwordInput = document.getElementById("password");
+    const status = document.getElementById("status");
+
+    function setStatus(message, isError) {
+      status.textContent = message;
+      status.style.color = isError ? "#f0c56a" : "var(--muted)";
+    }
+
+    loginForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const email = emailInput.value.trim();
+      const role = roleInput.value;
+      const password = passwordInput.value.trim();
+
+      if (!email || !password) {
+        setStatus("Enter your work email and password.", true);
+        return;
+      }
+
+      const session = {
+        email: email,
+        role: role
+      };
+
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      setStatus("Secure login successful. Opening workspace...", false);
+
+      window.setTimeout(function () {
+        window.location.href = role === "HR Administrator" ? "admin.html" : "index.html";
+      }, 320);
+    });
+  </script>
+</body>
+</html>

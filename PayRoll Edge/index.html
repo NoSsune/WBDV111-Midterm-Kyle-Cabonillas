@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayRoll Edge</title>
+  <style>
+    :root {
+      --navy-950: #071425;
+      --navy-900: #0b1d36;
+      --navy-850: #132949;
+      --navy-800: #17325d;
+      --navy-700: #21467f;
+      --navy-100: #eaf1ff;
+      --sky-200: #c7dafd;
+      --cyan-300: #82d7f7;
+      --gold-300: #f0c56a;
+      --ink: #eff4ff;
+      --muted: #9fb2d7;
+      --panel: rgba(15, 31, 56, 0.86);
+      --panel-strong: rgba(11, 25, 46, 0.96);
+      --line: rgba(170, 197, 255, 0.12);
+      --shadow: 0 28px 60px rgba(2, 8, 18, 0.34);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(130, 215, 247, 0.14), transparent 26%),
+        radial-gradient(circle at bottom right, rgba(240, 197, 106, 0.12), transparent 22%),
+        linear-gradient(140deg, var(--navy-950) 0%, var(--navy-900) 42%, #102545 100%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    .page {
+      width: min(1280px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 42px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #1e4a8e, #3f70c7);
+      box-shadow: 0 16px 28px rgba(33, 70, 127, 0.34);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(234, 241, 255, 0.82);
+    }
+
+    .brand-mark::before {
+      width: 22px;
+      height: 30px;
+      top: 11px;
+      left: 17px;
+    }
+
+    .brand-mark::after {
+      width: 34px;
+      height: 18px;
+      bottom: 9px;
+      left: 11px;
+      opacity: 0.7;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .brand-copy p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chip,
+    .primary-button,
+    .secondary-button,
+    .mini-button {
+      border: 0;
+      cursor: pointer;
+      transition: transform 180ms ease, filter 180ms ease;
+    }
+
+    .chip:hover,
+    .primary-button:hover,
+    .secondary-button:hover,
+    .mini-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(234, 241, 255, 0.08);
+      color: var(--sky-200);
+      border: 1px solid var(--line);
+    }
+
+    .primary-button {
+      padding: 12px 18px;
+      border-radius: 999px;
+      color: #081524;
+      background: linear-gradient(135deg, #b8d3ff, #82d7f7);
+      font-weight: 700;
+      box-shadow: 0 16px 28px rgba(130, 215, 247, 0.16);
+    }
+
+    .secondary-button,
+    .mini-button {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(234, 241, 255, 0.05);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.7fr);
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    .hero-main,
+    .hero-security,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-main {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -70px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(130, 215, 247, 0.16), transparent 60%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(184, 211, 255, 0.08);
+      color: var(--sky-200);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero-main h2 {
+      margin: 0;
+      font-size: clamp(2.2rem, 4vw, 4rem);
+      line-height: 1.03;
+      font-family: Georgia, "Times New Roman", serif;
+      max-width: 820px;
+    }
+
+    .hero-main p {
+      margin: 14px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 740px;
+      font-size: 1rem;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .flow-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(234, 241, 255, 0.05);
+      border: 1px solid rgba(184, 211, 255, 0.1);
+      min-height: 136px;
+    }
+
+    .step {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(184, 211, 255, 0.12);
+      color: var(--sky-200);
+      font-weight: 700;
+    }
+
+    .flow-card strong {
+      display: block;
+      margin: 14px 0 8px;
+      font-size: 1rem;
+    }
+
+    .flow-card span {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.93rem;
+    }
+
+    .hero-security {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+      background:
+        linear-gradient(180deg, rgba(15, 31, 56, 0.96), rgba(11, 25, 46, 0.96)),
+        linear-gradient(135deg, #163663, #0d203c);
+    }
+
+    .security-icons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .icon-card {
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(234, 241, 255, 0.05);
+      border: 1px solid rgba(184, 211, 255, 0.1);
+      min-height: 138px;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .icon-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(184, 211, 255, 0.18), rgba(130, 215, 247, 0.18));
+      position: relative;
+    }
+
+    .icon-badge.face::before,
+    .icon-badge.face::after,
+    .icon-badge.finger::before,
+    .icon-badge.finger::after {
+      content: "";
+      position: absolute;
+    }
+
+    .icon-badge.face::before {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--sky-200);
+      top: 10px;
+      left: 19px;
+    }
+
+    .icon-badge.face::after {
+      width: 30px;
+      height: 18px;
+      border-radius: 999px 999px 12px 12px;
+      border: 2px solid var(--sky-200);
+      border-top: 0;
+      bottom: 10px;
+      left: 14px;
+    }
+
+    .icon-badge.finger::before {
+      width: 28px;
+      height: 36px;
+      border-radius: 50% 50% 45% 45%;
+      border: 2px solid var(--sky-200);
+      top: 10px;
+      left: 15px;
+    }
+
+    .icon-badge.finger::after {
+      width: 18px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid var(--sky-200);
+      top: 15px;
+      left: 20px;
+    }
+
+    .icon-card strong {
+      display: block;
+      font-size: 1rem;
+    }
+
+    .icon-card span {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+
+    .tile {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      min-height: 180px;
+    }
+
+    .tile h3 {
+      margin: 0;
+      font-size: 1.16rem;
+    }
+
+    .tile p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.93rem;
+    }
+
+    .tile.large { grid-column: span 6; }
+    .tile.medium { grid-column: span 3; }
+    .tile.full { grid-column: span 12; }
+
+    .section-title {
+      grid-column: span 12;
+      padding: 0 4px;
+      margin-top: 6px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 1.32rem;
+    }
+
+    .section-title p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 680px;
+    }
+
+    .metric {
+      margin-top: 24px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .metric strong {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .metric span {
+      color: var(--sky-200);
+      font-size: 0.96rem;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .timeline-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(234, 241, 255, 0.05);
+      border: 1px solid rgba(184, 211, 255, 0.08);
+    }
+
+    .timeline-row strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 0.98rem;
+    }
+
+    .timeline-row span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .status-pill.safe {
+      background: rgba(130, 215, 247, 0.12);
+      color: var(--cyan-300);
+    }
+
+    .status-pill.warn {
+      background: rgba(240, 197, 106, 0.14);
+      color: var(--gold-300);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .field input,
+    .field select {
+      border: 1px solid rgba(184, 211, 255, 0.12);
+      background: rgba(234, 241, 255, 0.05);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .field input::placeholder {
+      color: #8fa2c6;
+    }
+
+    .tile-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .mini-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .mini-stat {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(234, 241, 255, 0.05);
+      border: 1px solid rgba(184, 211, 255, 0.08);
+    }
+
+    .mini-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+    }
+
+    .mini-stat strong {
+      font-size: 1.4rem;
+    }
+
+    @media (max-width: 1140px) {
+      .hero,
+      .flow,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tile.large,
+      .tile.medium,
+      .tile.full {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 24px, 1280px);
+      }
+
+      .topbar,
+      .timeline-row,
+      .tile-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .security-icons {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <h1>PayRoll Edge</h1>
+          <p>Corporate payroll, timesheets, payslips, and tax visibility in one place.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="chip" href="#staff">Staff</a>
+        <a class="chip" href="#applicants">Applicants</a>
+        <a class="chip" href="#timesheets">Timesheets</a>
+        <a class="chip" href="#payslips">Payslips</a>
+        <a class="chip" href="#tax-view">Tax View</a>
+        <a class="secondary-button" href="admin.html">Admin panel</a>
+        <a class="primary-button" href="login.html">Secure login</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-main">
+        <div class="eyebrow">Corporate Solid Dashboard</div>
+        <h2>Log Work Hours -> Calculate Tax -> View Payslip -> Export Data</h2>
+        <p>PayRoll Edge uses a navy blue enterprise interface with security-forward visual cues, a clear payroll workflow, and boxed widgets that surface the most important operational details for each pay cycle.</p>
+
+        <div class="flow">
+          <article class="flow-card">
+            <div class="step">1</div>
+            <strong>Log work hours</strong>
+            <span>Capture shifts, overtime, project allocations, and break totals for each staff member.</span>
+          </article>
+          <article class="flow-card">
+            <div class="step">2</div>
+            <strong>Calculate tax</strong>
+            <span>Apply deductions, tax bands, and contribution settings before payroll closes.</span>
+          </article>
+          <article class="flow-card">
+            <div class="step">3</div>
+            <strong>View payslip</strong>
+            <span>Review gross pay, deductions, and net salary before approval and distribution.</span>
+          </article>
+          <article class="flow-card">
+            <div class="step">4</div>
+            <strong>Export data</strong>
+            <span>Produce finance-ready payroll summaries and compliance exports for reporting.</span>
+          </article>
+        </div>
+      </div>
+
+      <aside class="hero-security">
+        <div>
+          <h3 style="margin: 0 0 8px; font-size: 1.18rem;">Security access</h3>
+          <p style="margin: 0; color: var(--muted); line-height: 1.55;">Fingerprint and face ID styled visuals reinforce secure payroll access for corporate teams.</p>
+        </div>
+        <div class="security-icons">
+          <article class="icon-card">
+            <div class="icon-badge finger" aria-hidden="true"></div>
+            <strong>Fingerprint</strong>
+            <span>Biometric verification before payroll approvals or export actions.</span>
+          </article>
+          <article class="icon-card">
+            <div class="icon-badge face" aria-hidden="true"></div>
+            <strong>Face ID</strong>
+            <span>Identity confirmation for manager access and secure payslip review.</span>
+          </article>
+        </div>
+      </aside>
+    </section>
+
+    <section class="bento">
+      <div class="section-title">
+        <h3>Cycle overview</h3>
+        <p>Key numbers are grouped first so finance, payroll, and HR teams can immediately see the current cycle status.</p>
+      </div>
+
+      <article class="tile medium">
+        <h3>Next Payday</h3>
+        <p>Upcoming payroll release for all active staff records.</p>
+        <div class="metric">
+          <strong>Apr 15</strong>
+          <span>Wednesday at 9:00 AM</span>
+        </div>
+      </article>
+
+      <article class="tile medium">
+        <h3>Total Hours</h3>
+        <p>Combined approved hours for the current payroll period.</p>
+        <div class="metric">
+          <strong>1,284</strong>
+          <span>Across 42 staff records</span>
+        </div>
+      </article>
+
+      <article class="tile medium" id="tax-view">
+        <h3>Tax</h3>
+        <p>Estimated tax deduction calculated from this cycle's current entries.</p>
+        <div class="metric">
+          <strong>$18,420</strong>
+          <span>14.8% effective rate</span>
+        </div>
+      </article>
+
+      <article class="tile medium">
+        <h3>Approvals</h3>
+        <p>Payroll actions waiting on manager sign-off.</p>
+        <div class="mini-grid">
+          <div class="mini-stat">
+            <span>Pending timesheets</span>
+            <strong>7</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Unsigned payslips</span>
+            <strong>3</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="tile medium" id="applicants">
+        <h3>Job applicants</h3>
+        <p>People who want to be employed are waiting in the hiring pipeline for role review.</p>
+        <div class="mini-grid">
+          <div class="mini-stat">
+            <span>New applicants</span>
+            <strong>12</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Interviews this week</span>
+            <strong>5</strong>
+          </div>
+        </div>
+      </article>
+
+      <div class="section-title">
+        <h3>Payroll processing</h3>
+        <p>Input, validate, and review payroll data in one area before approvals and exports move forward.</p>
+      </div>
+
+      <article class="tile large" id="timesheets">
+        <h3>Timesheet capture</h3>
+        <p>Enter staff hours, rate category, and payroll group before tax calculations are finalized.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="staff-name">Staff member</label>
+            <input id="staff-name" type="text" placeholder="Avery Thompson">
+          </div>
+          <div class="field">
+            <label for="department">Department</label>
+            <select id="department">
+              <option>Corporate Operations</option>
+              <option>Finance</option>
+              <option>Customer Support</option>
+              <option>Engineering</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="regular-hours">Regular hours</label>
+            <input id="regular-hours" type="number" placeholder="76">
+          </div>
+          <div class="field">
+            <label for="overtime-hours">Overtime hours</label>
+            <input id="overtime-hours" type="number" placeholder="6">
+          </div>
+        </div>
+        <div class="tile-actions">
+          <button class="primary-button" type="button">Save timesheet</button>
+          <button class="secondary-button" type="button">Recalculate payroll</button>
+        </div>
+      </article>
+
+      <article class="tile large" id="payslips">
+        <h3>Payslip review</h3>
+        <p>Boxed widgets keep gross pay, deductions, and export-ready summary data visible before sending payslips.</p>
+        <div class="timeline">
+          <div class="timeline-row">
+            <div>
+              <strong>Gross pay snapshot</strong>
+              <span>Salary plus overtime, shift differential, and bonus adjustments.</span>
+            </div>
+            <span class="status-pill safe">$124,580</span>
+          </div>
+          <div class="timeline-row">
+            <div>
+              <strong>Deduction pack</strong>
+              <span>Tax, retirement, healthcare, and regional compliance withholding.</span>
+            </div>
+            <span class="status-pill warn">$29,460</span>
+          </div>
+          <div class="timeline-row">
+            <div>
+              <strong>Net pay ready</strong>
+              <span>Payslip output prepared for employee delivery and archive export.</span>
+            </div>
+            <span class="status-pill safe">$95,120</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="section-title">
+        <h3>People and hiring</h3>
+        <p>Active employees and incoming applicants are separated from the payroll calculations so workforce management feels more organized.</p>
+      </div>
+
+      <article class="tile full" id="staff">
+        <h3>Staff, Timesheets, Payslips</h3>
+        <p>Corporate payroll teams can review people, inputs, and pay outcomes in one contiguous workspace without switching modules.</p>
+        <div class="timeline">
+          <div class="timeline-row">
+            <div>
+              <strong>Staff directory synced</strong>
+              <span>42 active employees imported from HR with role and department mapping.</span>
+            </div>
+            <span class="status-pill safe">Synced</span>
+          </div>
+          <div class="timeline-row">
+            <div>
+              <strong>Timesheets validated</strong>
+              <span>38 approved, 4 flagged for overtime confirmation before closeout.</span>
+            </div>
+            <span class="status-pill warn">Needs review</span>
+          </div>
+          <div class="timeline-row">
+            <div>
+              <strong>Export payroll data</strong>
+              <span>Generate CSV, finance ledger, or payroll archive package after final approval.</span>
+            </div>
+            <button class="primary-button" type="button">Export data</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="tile full">
+        <h3>Applicants waiting for review</h3>
+        <p>Hiring leads can see the people applying for open jobs before they become part of the active staff directory.</p>
+        <div class="timeline">
+          <div class="timeline-row">
+            <div>
+              <strong>Janelle Cruz • Payroll Analyst</strong>
+              <span>5 years payroll operations experience, SAP payroll exposure, and available for interview on Tuesday.</span>
+            </div>
+            <span class="status-pill safe">Shortlisted</span>
+          </div>
+          <div class="timeline-row">
+            <div>
+              <strong>Marcus Lee • HR Assistant</strong>
+              <span>Submitted updated resume, onboarding support background, and strong employee records handling experience.</span>
+            </div>
+            <span class="status-pill warn">Screening</span>
+          </div>
+          <div class="timeline-row">
+            <div>
+              <strong>Priya Natividad • Compensation Specialist</strong>
+              <span>Requested by finance leadership for a second interview after tax compliance and reporting review.</span>
+            </div>
+            <button class="primary-button" type="button">Review applicants</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </div>
+</body>
+</html>

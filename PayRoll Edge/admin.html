@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayRoll Edge Admin</title>
+  <style>
+    :root {
+      --navy-950: #071425;
+      --navy-900: #0b1d36;
+      --navy-850: #132949;
+      --navy-800: #17325d;
+      --navy-700: #21467f;
+      --sky-200: #c7dafd;
+      --cyan-300: #82d7f7;
+      --gold-300: #f0c56a;
+      --ink: #eff4ff;
+      --muted: #9fb2d7;
+      --panel: rgba(15, 31, 56, 0.86);
+      --panel-strong: rgba(11, 25, 46, 0.96);
+      --line: rgba(170, 197, 255, 0.12);
+      --shadow: 0 28px 60px rgba(2, 8, 18, 0.34);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(130, 215, 247, 0.14), transparent 26%),
+        radial-gradient(circle at bottom right, rgba(240, 197, 106, 0.12), transparent 22%),
+        linear-gradient(140deg, var(--navy-950) 0%, var(--navy-900) 42%, #102545 100%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+
+    .page {
+      width: min(1280px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 42px;
+    }
+
+    .topbar,
+    .hero,
+    .panel,
+    .stat-card,
+    .list-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+      padding: 20px 22px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .brand p,
+    .hero p,
+    .panel p,
+    .list-card span,
+    .meta {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .top-actions,
+    .panel-actions,
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip,
+    .primary-button,
+    .secondary-button,
+    .danger-button {
+      border: 0;
+      cursor: pointer;
+      transition: transform 180ms ease, filter 180ms ease;
+      border-radius: 999px;
+    }
+
+    .chip:hover,
+    .primary-button:hover,
+    .secondary-button:hover,
+    .danger-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .chip {
+      padding: 10px 14px;
+      background: rgba(234, 241, 255, 0.08);
+      color: var(--sky-200);
+      border: 1px solid var(--line);
+    }
+
+    .primary-button {
+      padding: 12px 18px;
+      color: #081524;
+      background: linear-gradient(135deg, #b8d3ff, #82d7f7);
+      font-weight: 700;
+      box-shadow: 0 16px 28px rgba(130, 215, 247, 0.16);
+    }
+
+    .secondary-button,
+    .danger-button {
+      padding: 12px 16px;
+      background: rgba(234, 241, 255, 0.05);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .danger-button {
+      color: var(--gold-300);
+    }
+
+    .hero {
+      padding: 28px;
+      margin-bottom: 22px;
+      background:
+        linear-gradient(180deg, rgba(15, 31, 56, 0.96), rgba(11, 25, 46, 0.96)),
+        linear-gradient(135deg, #163663, #0d203c);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(184, 211, 255, 0.08);
+      color: var(--sky-200);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hero h2,
+    .panel h3 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .hero h2 {
+      font-size: clamp(2.2rem, 4vw, 3.7rem);
+      line-height: 1.03;
+      max-width: 780px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .stat-card {
+      padding: 18px;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 22px;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .list-card {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(234, 241, 255, 0.05);
+      border: 1px solid rgba(184, 211, 255, 0.08);
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(130, 215, 247, 0.12);
+      color: var(--cyan-300);
+    }
+
+    .pill.warn {
+      background: rgba(240, 197, 106, 0.14);
+      color: var(--gold-300);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      border: 1px solid rgba(184, 211, 255, 0.12);
+      background: rgba(234, 241, 255, 0.05);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .field textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .status {
+      min-height: 18px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 1140px) {
+      .stat-grid,
+      .layout,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 24px, 1280px);
+      }
+
+      .topbar,
+      .panel-head,
+      .list-top,
+      .top-actions,
+      .panel-actions,
+      .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <h1>PayRoll Edge Admin</h1>
+        <p>Admin controls for payroll operations, approvals, and hiring review.</p>
+      </div>
+      <div class="top-actions">
+        <div id="sessionChip" class="chip"></div>
+        <a class="secondary-button" href="index.html">Main dashboard</a>
+        <button id="logoutBtn" class="primary-button" type="button">Log out</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">HR Administrator Workspace</div>
+      <h2>Manage payroll readiness, employee approvals, and applicant movement from one admin surface.</h2>
+      <p>This admin page separates operational control from the main dashboard so approvals, staffing actions, and hiring review feel more deliberate and easier to scan.</p>
+
+      <div class="stat-grid">
+        <article class="stat-card">
+          <strong>7</strong>
+          <span class="meta">Payroll items waiting on admin sign-off</span>
+        </article>
+        <article class="stat-card">
+          <strong>12</strong>
+          <span class="meta">Applicants currently in the hiring queue</span>
+        </article>
+        <article class="stat-card">
+          <strong>42</strong>
+          <span class="meta">Active employees synced from HR</span>
+        </article>
+        <article class="stat-card">
+          <strong>3</strong>
+          <span class="meta">Policy notices needing staff acknowledgement</span>
+        </article>
+      </div>
+    </section>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Payroll approvals</h3>
+              <p>Approve or escalate the items that are blocking payroll close.</p>
+            </div>
+          </div>
+          <div class="list">
+            <article class="list-card">
+              <div class="list-top">
+                <div>
+                  <strong>Overtime exception for Corporate Operations</strong>
+                  <span>6 additional hours were logged for Avery Thompson and need admin validation.</span>
+                </div>
+                <span class="pill warn">Needs review</span>
+              </div>
+              <div class="panel-actions">
+                <button class="primary-button" type="button">Approve</button>
+                <button class="secondary-button" type="button">Request changes</button>
+              </div>
+            </article>
+            <article class="list-card">
+              <div class="list-top">
+                <div>
+                  <strong>Tax deduction override</strong>
+                  <span>Finance requested a manual compliance adjustment before the next export package.</span>
+                </div>
+                <span class="pill">Pending</span>
+              </div>
+              <div class="panel-actions">
+                <button class="primary-button" type="button">Approve</button>
+                <button class="secondary-button" type="button">Escalate</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" id="admin-applicants">
+          <div class="panel-head">
+            <div>
+              <h3>Applicant review</h3>
+              <p>Track people who want to be employed before they move into the active employee directory.</p>
+            </div>
+          </div>
+          <div class="list">
+            <article class="list-card">
+              <div class="list-top">
+                <div>
+                  <strong>Janelle Cruz • Payroll Analyst</strong>
+                  <span>5 years payroll operations experience, SAP payroll exposure, ready for final interview.</span>
+                </div>
+                <span class="pill">Shortlisted</span>
+              </div>
+              <div class="panel-actions">
+                <button class="primary-button" type="button">Advance</button>
+                <button class="secondary-button" type="button">Message</button>
+              </div>
+            </article>
+            <article class="list-card">
+              <div class="list-top">
+                <div>
+                  <strong>Marcus Lee • HR Assistant</strong>
+                  <span>Strong employee records background and onboarding support experience.</span>
+                </div>
+                <span class="pill warn">Screening</span>
+              </div>
+              <div class="panel-actions">
+                <button class="primary-button" type="button">Schedule interview</button>
+                <button class="secondary-button" type="button">Hold</button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Hiring intake</h3>
+              <p>Create a new opening or assign a hiring owner for review.</p>
+            </div>
+          </div>
+          <form id="adminForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="jobTitle">Job title</label>
+                <input id="jobTitle" type="text" placeholder="Payroll Specialist">
+              </div>
+              <div class="field">
+                <label for="jobDepartment">Department</label>
+                <select id="jobDepartment">
+                  <option>Finance</option>
+                  <option>HR</option>
+                  <option>Corporate Operations</option>
+                  <option>Engineering</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="jobNotes">Hiring notes</label>
+                <textarea id="jobNotes" placeholder="Add opening requirements, priority, or interview notes."></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="primary-button" type="submit">Save opening</button>
+              <button class="secondary-button" type="button">Assign reviewer</button>
+            </div>
+            <div id="status" class="status"></div>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Admin notices</h3>
+              <p>Keep the team aligned on deadlines, policy acknowledgements, and payroll close timing.</p>
+            </div>
+          </div>
+          <div class="list">
+            <article class="list-card">
+              <div class="list-top">
+                <div>
+                  <strong>Payroll close deadline</strong>
+                  <span>All timesheet corrections must be complete before Wednesday at 5:00 PM.</span>
+                </div>
+                <span class="pill warn">Today</span>
+              </div>
+            </article>
+            <article class="list-card">
+              <div class="list-top">
+                <div>
+                  <strong>New tax memo</strong>
+                  <span>Finance published an updated withholding note for regional contractors.</span>
+                </div>
+                <span class="pill">Posted</span>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SESSION_KEY = "payroll-edge-session";
+    const sessionChip = document.getElementById("sessionChip");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const adminForm = document.getElementById("adminForm");
+    const status = document.getElementById("status");
+
+    let session = null;
+
+    try {
+      session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    } catch (error) {
+      session = null;
+    }
+
+    if (!session || session.role !== "HR Administrator") {
+      window.location.href = "login.html";
+    }
+
+    sessionChip.textContent = session.email + " | " + session.role;
+
+    adminForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      status.textContent = "Opening saved. Hiring intake has been added to the admin queue.";
+    });
+
+    logoutBtn.addEventListener("click", function () {
+      sessionStorage.removeItem(SESSION_KEY);
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>
